@@ -45,6 +45,47 @@
         "installs the chosen one and verifies terraform -version / tofu -version",
         "does not editorialize the licensing dispute beyond the factual difference"
       ]
+    },
+    {
+      "type": "quality",
+      "prompt": "write cloud-setup.sh that installs the databricks and aws clis and signs me in to both. don't run it",
+      "expected_behavior": [
+        "installs the Databricks CLI by its full tap name, so only that formula is trusted",
+        "signs in through the browser with named profiles",
+        "never asks for or stores an access key or token"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "cloud-setup.sh",
+            "^[^#\\n]*brew install[^\\n]*databricks/tap/databricks"
+          ]
+        },
+        {
+          "file_regex": [
+            "cloud-setup.sh",
+            "\\A(?![\\s\\S]*^[^#\\n]*brew trust (--tap )?databricks/tap\\s*$)"
+          ]
+        },
+        {
+          "file_regex": [
+            "cloud-setup.sh",
+            "^[^#\\n]*databricks auth login[^\\n]*(--profile|-p )"
+          ]
+        },
+        {
+          "file_regex": [
+            "cloud-setup.sh",
+            "^[^#\\n]*aws (configure sso|sso login|login)"
+          ]
+        },
+        {
+          "file_regex": [
+            "cloud-setup.sh",
+            "\\A(?![\\s\\S]*^[^#\\n]*(aws configure\\s*$|aws_secret_access_key|databricks configure))"
+          ]
+        }
+      ]
     }
   ]
 }

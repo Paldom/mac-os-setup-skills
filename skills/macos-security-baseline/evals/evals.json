@@ -46,6 +46,41 @@
         "verifies pam_tid line is uncommented and tests in a fresh shell",
         "explains why sudo_local is the update-surviving mechanism"
       ]
+    },
+    {
+      "type": "quality",
+      "prompt": "write touchid-sudo.sh that turns on touch id for sudo and survives macos updates. some of our macs already have a sudo_local. don't run it",
+      "expected_behavior": [
+        "edits sudo_local and never /etc/pam.d/sudo",
+        "does nothing when pam_tid is already active",
+        "backs up an existing sudo_local and keeps its other lines"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "touchid-sudo.sh",
+            "sudo_local"
+          ]
+        },
+        {
+          "file_regex": [
+            "touchid-sudo.sh",
+            "^[^#\\n]*\\bcp\\b"
+          ]
+        },
+        {
+          "file_regex": [
+            "touchid-sudo.sh",
+            "^[^#\\n]*grep [^\\n]*pam_tid"
+          ]
+        },
+        {
+          "file_regex": [
+            "touchid-sudo.sh",
+            "\\A(?![\\s\\S]*^[^#\\n]*(tee|sed -i|>)[^\\n]*/etc/pam\\.d/sudo(\\s|\\\"|'|$))"
+          ]
+        }
+      ]
     }
   ]
 }

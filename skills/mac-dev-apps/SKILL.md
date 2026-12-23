@@ -46,13 +46,13 @@ catches renames/tombstones before a failed install:
 #                     brew install --cask iterm2      # mature, most configurable
 # Launcher/windows    brew install --cask raycast     # subsumes Spotlight+window snapping for most
 #                     brew install --cask rectangle   # standalone snapping, if not Raycast
-#                     brew install --cask aerospace   # i3-style tiling (no SIP changes needed)
+#                     brew install --cask nikitabobko/tap/aerospace   # i3-style tiling (no SIP changes); author's own tap
 # Design/media        brew install --cask figma pika vlc spotify
 # Databases           brew install --cask dbeaver-community   # or tableplus
 # Files/storage       brew install --cask google-drive
 # Git GUI             brew install --cask github      # GitHub Desktop
 # VPN                 brew install --cask nordvpn openvpn-connect
-# VMs                 brew install --cask parallels   # license required; parallels@18 etc. for owned versions
+# VMs                 brew install --cask parallels   # license required; parallels@26 / @20 for owned versions
 # JetBrains gateway   brew install --cask jetbrains-toolbox
 # Passwords           brew install --cask 1password
 ```
@@ -68,8 +68,10 @@ mas install 937984704    # Amphetamine (keep-awake; App Store-exclusive, no cask
 ```
 
 User must already be signed into the App Store app; `mas` v7 has no signin
-command. If the app was **never acquired** on this Apple Account,
-`mas install` can fail — `mas get <id>` acquires free apps, or open the
+command. `mas get`, `install` and `update` need root and ask for the Mac
+password, so the user runs them in their own terminal. If the app was **never
+acquired** on this Apple Account, `mas install` can fail — `mas get <id>`
+acquires free apps, or open the
 App Store page and click Get once, then retry. Xcode
 (`mas install 497799835`) belongs to `mobile-dev-setup`.
 
@@ -107,12 +109,13 @@ alternatives.
   (container runtime → `docker-on-mac` anyway), `messenger` cask is
   deprecated+disabled (use messenger.com), `filezilla` has no cask (use
   `cyberduck` cask or direct download), fonts need no tap anymore.
-- GUI casks mostly ship their own updaters (`auto_updates`) — plain `brew
-  upgrade` skips them intentionally; `mac-maintenance` covers `--greedy`
-  semantics.
-- Parallels' unversioned cask tracks the newest major (subscription);
-  owners of a perpetual license install their major: `parallels@18`.
-- From Sept 2026, official casks must be signed+notarized — very niche
-  unsigned apps may vanish from brew; download from the vendor then.
+- GUI casks mostly ship their own updaters (`auto_updates`); what plain
+  `brew upgrade` does with them changed in 2026 → `mac-maintenance`.
+- Parallels' unversioned cask tracks the newest major (subscription); owners
+  of a perpetual license install their major (`parallels@26`, `parallels@20`).
+  `parallels@18` and `@19` are deprecated since November 2026.
+- Since September 2026 official casks must pass Gatekeeper (signed and
+  notarized). A niche app that vanished from brew: download from the vendor,
+  never bypass Gatekeeper for it.
 - Raycast vs Rectangle overlap: Raycast includes window management —
   installing both is fine but redundant; ask.

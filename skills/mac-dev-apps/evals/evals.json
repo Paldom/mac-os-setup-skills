@@ -45,6 +45,35 @@
         "flags that the messenger cask is deprecated/disabled and filezilla has no cask - offers current alternatives (web messenger.com, or direct download; Cyberduck/Transmit for file transfer) instead of failing silently",
         "installs only what has a working source and reports what was skipped and why"
       ]
+    },
+    {
+      "type": "quality",
+      "prompt": "write apps.sh that installs chrome, slack, ghostty, aerospace, filezilla and amphetamine. don't run it",
+      "expected_behavior": [
+        "installs AeroSpace from its author's tap, because the official casks don't have it",
+        "does not try to install filezilla, and says why",
+        "gets Amphetamine from the App Store with mas"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "apps.sh",
+            "nikitabobko/tap(/aerospace)?"
+          ]
+        },
+        {
+          "file_regex": [
+            "apps.sh",
+            "\\A(?![\\s\\S]*^(?:[^#\\n\\\"']*brew install[^#\\n]*\\bfilezilla\\b|\\s*[\\\"']?filezilla[\\\"']?\\s*\\\\?\\s*$))"
+          ]
+        },
+        {
+          "file_regex": [
+            "apps.sh",
+            "^[^#\\n]*mas (install|get)[^\\n]*937984704"
+          ]
+        }
+      ]
     }
   ]
 }

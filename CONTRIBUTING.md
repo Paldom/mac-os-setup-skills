@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve Mac Os Setup Skills! This repo distributes Agent Skills, so the
+Thanks for helping improve macOS Setup Skills! This repo distributes Agent Skills, so the
 bar is: every skill must trigger reliably, do one thing well, and pass the validator.
 
 ## Proposing a skill

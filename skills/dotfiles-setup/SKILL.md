@@ -25,7 +25,7 @@ during adopt/deploy, and committing secrets on day one.
   files: diff first, back up collisions (`mv X X.bak`), then link — every
   time, no exceptions.
 - **Secrets scan before first commit** (and before publishing an existing
-  repo): grep the candidate set for keys/tokens; `~/.ssh/`, `~/.aws/`,
+  repo): scan the candidate set with gitleaks, not grep; `~/.ssh/`, `~/.aws/`,
   `~/.kube/`, `.env*`, `*history`, `.netrc` never go in. Treat the repo as
   public even if private.
 - Bootstrap scripts are idempotent and fail-fast. They check for core
@@ -49,10 +49,26 @@ simplicity; an existing manager always stays.
 ```sh
 brew install chezmoi
 chezmoi init                          # creates ~/.local/share/chezmoi as a git repo
-chezmoi add ~/.zshrc ~/.zprofile ~/.gitconfig ~/.config/starship.toml 2>/dev/null
-chezmoi add ~/Brewfile 2>/dev/null    # track the Brewfile (generated via homebrew-setup)
-chezmoi cd                            # inspect; then run the secrets scan below before committing
+# One file per call: `chezmoi add` with several files adds NONE of them when one is missing.
+for f in ~/.zshrc ~/.zprofile ~/.gitconfig ~/.config/starship.toml ~/Brewfile; do
+  if [ -e "$f" ]; then chezmoi add "$f"; else echo "skipped, not there: $f"; fi
+done
+chezmoi managed                       # must list every file the user expects
+
+# Secrets scan BEFORE the first commit (exit code non-zero = findings OR failure; read it)
+brew install gitleaks
+gitleaks dir "$(chezmoi source-path)" --no-banner
 ```
+
+Then the user commits and pushes; these are theirs to run:
+
+```sh
+chezmoi git -- add -A && chezmoi git -- commit -m "initial dotfiles"
+chezmoi git -- remote add origin <their-new-private-repo-url> && chezmoi git -- push -u origin HEAD
+```
+
+(`chezmoi cd` opens a **subshell** in the repo: good for a person, useless in
+an agent's tool call. Use `chezmoi git --` or `chezmoi source-path` there.)
 
 chezmoi *copies* files into its source state (originals stay in place) —
 edits go via `chezmoi edit <file>` + `chezmoi apply`, or `chezmoi re-add`
@@ -161,15 +177,17 @@ echo "dotfiles applied - open a new terminal"
 
 ## Verify
 
-Links resolve (`ls -l ~/.zshrc` shows `-> dotfiles/...`), a **new** shell
-starts clean, `git -C ~/dotfiles status` is clean, and the secrets grep
-reports nothing.
+chezmoi: `chezmoi diff` prints nothing and `chezmoi managed` lists every
+file. Stow: links resolve (`ls -l ~/.zshrc` shows `-> dotfiles/...`). Both: a
+**new** shell starts clean, the repo's `git status` is clean, and the secrets
+scan reports nothing.
 
 ## Output spec
 
-Done means: repo exists with the layout above, live files replaced by links
-only after diff+backup, secrets scan clean, Brewfile tracked, bootstrap
-re-runs without changes. Report the link map (file → repo path).
+Done means: the repo exists and tracks the agreed files, no live file was
+replaced without diff+backup (Stow turns them into links, chezmoi leaves them
+in place), secrets scan clean, Brewfile tracked, and applying a second time
+changes nothing. Report the map (file → repo path).
 
 ## Gotchas
 

@@ -54,18 +54,18 @@ brew install pnpm     # standalone binary formula (no runtime node dependency)
 pnpm --version
 ```
 
-Why brew, not corepack: **corepack stopped shipping with Node 25+** (still
-present in Node 24 LTS). Brew's pnpm works regardless of Node version and
+Why brew, not corepack: **corepack stopped shipping with Node 25+**, so the
+current LTS (26) has none. Brew's pnpm works regardless of Node version and
 updates with everything else. In repos with a `packageManager` field, pnpm
-respects the pin. (Yarn wanted instead? `npm i -g corepack && corepack
-enable`, per Yarn's docs. Bun as an extra runtime/test-runner:
+respects the pin. (Yarn wanted instead? Yarn 6 installs through its own Yarn
+Switch: yarnpkg.com/getting-started. Bun as an extra runtime/test-runner:
 `brew install oven-sh/bun/bun` — a complement, not a Node replacement.)
 
 ### 2. PostgreSQL (pinned major)
 
 Pick the major once and use it consistently (`PG=postgresql@17` below —
-substitute @18 the same way everywhere; the unversioned alias tracks the
-newest major, which is exactly what we avoid):
+substitute @18 or @19 the same way everywhere, ideally what production runs;
+the unversioned alias tracks the newest major, which is exactly what we avoid):
 
 ```sh
 PG=postgresql@17
@@ -126,9 +126,9 @@ installed; user warned about the pg_upgrade rule. Report actual outputs.
 - brew services runs per-user at login. If the service shows `error`,
   check `brew services info postgresql@17` and the log it names —
   a stale postmaster.pid after a crash is the usual cause.
-- Homebrew's `postgresql` unversioned alias follows the newest major
-  (currently 18) — installing by alias then re-installing later can jump
-  majors; that's why this skill pins.
+- Homebrew's `postgresql` unversioned alias follows the newest major (now 19,
+  it was 18 in summer 2026) — installing by alias then re-installing later can
+  jump majors; that's why this skill pins.
 - Redis's AGPL-era licensing rarely matters for plain local dev, but org
   policy may prohibit AGPL software outright — `valkey` is the BSD-fork
   drop-in when it does.

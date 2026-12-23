@@ -45,6 +45,35 @@
         "shows --platform linux/amd64 for a one-off and docker buildx build --platform linux/amd64,linux/arm64 for multi-arch, noting emulation is slower",
         "mentions Rosetta-based x86 emulation as the compatibility path, not the default workflow"
       ]
+    },
+    {
+      "type": "quality",
+      "prompt": "we're a 400 person company and won't pay for a docker license. write docker-setup.sh for our macs, don't run it",
+      "expected_behavior": [
+        "picks Colima: Docker Desktop and OrbStack would both need a paid plan here",
+        "installs the docker CLI and the compose plugin",
+        "makes the CLI find Homebrew's plugins, so docker compose works"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "docker-setup.sh",
+            "^[^#\\n]*brew install[^\\n]*\\bcolima\\b"
+          ]
+        },
+        {
+          "file_regex": [
+            "docker-setup.sh",
+            "cliPluginsExtraDirs|\\.docker/cli-plugins"
+          ]
+        },
+        {
+          "file_regex": [
+            "docker-setup.sh",
+            "\\A(?![\\s\\S]*^[^#\\n]*brew install[^\\n]*(docker-desktop|orbstack))"
+          ]
+        }
+      ]
     }
   ]
 }

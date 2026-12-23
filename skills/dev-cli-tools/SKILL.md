@@ -115,7 +115,8 @@ self-contained block, straight from delta's docs.)
 ### 6. Verify
 
 ```sh
-sh "${CLAUDE_SKILL_DIR}/scripts/check.sh"
+sh "${CLAUDE_SKILL_DIR}/scripts/check.sh"              # the default set
+sh "${CLAUDE_SKILL_DIR}/scripts/check.sh" rg fd fzf    # or only what the user chose
 ```
 
 Then in a **new** shell: Ctrl-R opens fzf's history search; `z <dir-frag>`

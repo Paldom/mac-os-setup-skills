@@ -55,6 +55,47 @@
         "warns not to run the CLT installer and the Homebrew installer in parallel",
         "keeps the answer focused on prep; no package installs"
       ]
+    },
+    {
+      "type": "quality",
+      "prompt": "write prep.sh for a factory-reset mac: everything up to the point where i could install homebrew. don't run it",
+      "expected_behavior": [
+        "looks for macOS updates first and never restarts on its own",
+        "waits until the Command Line Tools are really there",
+        "stops before Homebrew"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "prep.sh",
+            "^[^#\\n]*softwareupdate (-l|--list)[\\s\\S]*^[^#\\n]*xcode-select --install"
+          ]
+        },
+        {
+          "file_regex": [
+            "prep.sh",
+            "\\A(?![\\s\\S]*^[^#\\n]*softwareupdate[^\\n]*( --restart| -[a-zA-Z]*R))"
+          ]
+        },
+        {
+          "file_regex": [
+            "prep.sh",
+            "^[^#\\n]*(until|while)[^\\n]*(xcode-select -p|CommandLineTools)"
+          ]
+        },
+        {
+          "file_regex": [
+            "prep.sh",
+            "\\A(?![\\s\\S]*^[^#\\n]*Homebrew/install)"
+          ]
+        },
+        {
+          "file_regex": [
+            "prep.sh",
+            "^[^#\\n]*mkdir -p[^\\n]*Developer"
+          ]
+        }
+      ]
     }
   ]
 }

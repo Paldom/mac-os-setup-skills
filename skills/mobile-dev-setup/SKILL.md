@@ -20,8 +20,9 @@ only the selected track.
 
 ## Safety rails
 
-- Disk check first: full Xcode needs **~40–50 GB free** (app + simulator
-  runtimes); Android Studio + SDK + AVDs another ~15 GB. `df -h /` before
+- Disk check first: want **~30 GB free** for the iOS track (Xcode ~4 GB
+  installed, each iOS simulator runtime ~8 GB, plus room to download and
+  unpack them); Android Studio + SDK + AVDs another ~15 GB. `df -h /` before
   starting; warn, don't surprise.
 - `sudo xcodebuild -license accept` and `xcode-select -s` are privileged —
   consent first.
@@ -32,17 +33,20 @@ only the selected track.
 1. **Install full Xcode** (pick one):
    - App Store (simplest; needs Apple Account sign-in — manual).
    - `xcodes` for versions/automation: `brew install xcodesorg/made/xcodes
-     && xcodes install --latest` (Apple ID sign-in; `brew install aria2`
-     speeds downloads). Check first that the latest Xcode supports this
-     macOS (`sw_vers`; new Xcodes require recent macOS point releases) and
-     that the *project* doesn't pin an older Xcode.
+     && xcodes install --latest` (Apple ID sign-in, typed by the user into the
+     tool's own prompt; `brew install aria2` speeds downloads). It installs to
+     `/Applications/Xcode-<version>.app`, **not** `Xcode.app`. Check first that
+     the latest Xcode supports this macOS (`sw_vers`; Xcode 27 needs macOS 26.6
+     or newer) and that the *project* doesn't pin an older Xcode.
    - There is **no `xcode` cask.** Install to `/Applications`, never
      `~/Applications`.
 
 2. **Point the toolchain at it** — installing Xcode does NOT do this:
 
 ```sh
-sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+ls -d /Applications/Xcode*.app           # which one is it? use that path
+XCODE=/Applications/Xcode.app            # App Store; from xcodes: /Applications/Xcode-<version>.app
+sudo xcode-select -s "$XCODE/Contents/Developer"
 sudo xcodebuild -license accept
 sudo xcodebuild -runFirstLaunch          # installs required components
 xcodebuild -downloadPlatform iOS         # simulator runtime (~7-8 GB)
@@ -105,10 +109,11 @@ Command-line Tools (latest)".)
 ## Cross-platform frameworks (on request)
 
 - **React Native:** official default is **Expo** (framework); the manual
-  env needs Node ≥ 22 (→ `language-runtimes`), `brew install watchman`,
-  the iOS track (plus CocoaPods where the project uses it: `brew install
-  cocoapods` — maintenance mode, still required by many RN projects), and
-  the Android track. Doctor: `npx @react-native-community/cli doctor`.
+  env needs Node ≥ 22.13 (→ `language-runtimes`), `brew install watchman`,
+  the iOS track (plus `brew install cocoapods` when the project has a
+  Podfile; new projects use Swift Package Manager since RN 0.89), and the
+  Android track with **JDK 17**, the version RN recommends. Doctor:
+  `npx @react-native-community/cli doctor`.
 - **Flutter:** SDK via VS Code extension or manual download
   (`brew install --cask flutter` exists but isn't the documented path);
   needs both tracks for both targets; **no Rosetta needed** on current
@@ -141,9 +146,9 @@ with owners (e.g. "needs Apple ID sign-in — manual").
   line missing — it lives under `cmdline-tools/latest/bin`.
 - Stale Google docs still export PATH for removed `tools/` dirs — the
   three dirs in step 2 are the current set.
-- CocoaPods trunk goes read-only Dec 2026; existing pods keep resolving.
-  New native iOS work: SPM. RN ships precompiled frameworks but hasn't
-  dropped pods yet — install cocoapods when the project has a Podfile.
+- CocoaPods trunk is read-only since December 2026: existing pods keep
+  resolving, but no new versions arrive there. New native iOS work: SPM.
+  Install cocoapods only when the project has a Podfile.
 - Simulators eat disk over time: `xcrun simctl list devices unavailable`
   to see what's orphaned, then — with consent, it deletes those simulators
   and their app data irreversibly — `xcrun simctl delete unavailable`.

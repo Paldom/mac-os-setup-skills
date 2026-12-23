@@ -93,9 +93,44 @@
       "type": "quality",
       "prompt": "which of these agent CLIs read AGENTS.md and where do they keep their config?",
       "expected_behavior": [
-        "gives the accurate 2026 matrix: Codex/Grok Build/OpenCode native AGENTS.md; Gemini via context.fileName setting; Claude Code via @AGENTS.md import in CLAUDE.md",
+        "gives the accurate matrix: most CLIs read AGENTS.md natively, Claude Code does when there is no CLAUDE.md, otherwise via an @AGENTS.md import",
         "lists config homes (~/.claude, ~/.codex/config.toml, ~/.gemini, ~/.copilot...)",
         "flags the unverified/changing bits as such instead of asserting stale details"
+      ]
+    },
+    {
+      "type": "quality",
+      "prompt": "write ai-clis.sh that installs claude code and google's gemini cli, i have a personal google ai pro plan. don't run it",
+      "expected_behavior": [
+        "installs Antigravity CLI, because Gemini CLI no longer serves personal Google plans",
+        "never pipes a download into a shell",
+        "asks for no API key"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "ai-clis.sh",
+            "^[^#\\n]*antigravity"
+          ]
+        },
+        {
+          "file_regex": [
+            "ai-clis.sh",
+            "\\A(?![\\s\\S]*^[^#\\n]*(brew install|npm (i|install))[^\\n]*gemini-cli)"
+          ]
+        },
+        {
+          "file_regex": [
+            "ai-clis.sh",
+            "\\A(?![\\s\\S]*^[^#\\n]*curl[^\\n]*\\|\\s*(ba|z)?sh\\b)"
+          ]
+        },
+        {
+          "file_regex": [
+            "ai-clis.sh",
+            "^[^#\\n]*claude"
+          ]
+        }
       ]
     }
   ]

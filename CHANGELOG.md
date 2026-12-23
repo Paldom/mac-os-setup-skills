@@ -7,6 +7,60 @@ versioning: [SemVer](https://semver.org) on the plugin manifest
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-23
+
+### Added
+- One graded quality case per skill, so each can be measured with and without it. The
+  cases write or fix a file in their folder; none needs to install anything.
+- `scripts/test_check_scripts.py`: replays the wrong answers found in the bundled check
+  scripts, with stub tools and a throwaway home folder. Part of `make check`.
+- `cloud-dev-setup`: `aws login`, for accounts without IAM Identity Center.
+- `git-ssh-identity`: the extra GitHub scope that uploading a signing key needs.
+
+### Changed
+- Versions, package names, licenses and install steps re-checked against vendor pages in
+  December 2026: macOS 27, Homebrew 7, Node 26 LTS, Python 3.14 as the default,
+  PostgreSQL 19, Java 27, Xcode 27.
+- `editor-setup`: Cursor is called Grok Build since November 2026. The skill installs it
+  under the new package name and says which name to look for. Its VS Code import replaces
+  existing settings, and the skill now says so.
+- `ai-dev-tools`: Google's agent is now Antigravity CLI. Gemini CLI stopped serving
+  personal accounts in June 2026 and Homebrew disabled it in December. Codex, Copilot,
+  Grok Build and Kimi Code install through Homebrew first.
+- `mac-maintenance`: explains what `brew upgrade` now does with apps that update
+  themselves, and warns that it quits and reopens running ones.
+- `mobile-dev-setup` and `macos-dev-setup`: the iOS track asks for about 30 GB of free
+  disk instead of 40 to 60. Xcode itself is under 5 GB now.
+- `docker-on-mac`: government use needs a paid Docker plan. Rosetta in Docker Desktop is
+  a setting, not the default.
+- README rewritten: what you get, how to start on a fresh Mac, what to type, limits. The
+  manual guide stays, shorter and corrected.
+
+### Fixed
+- `homebrew-setup`, `mac-maintenance`: the Brewfile snapshot used `--describe`, which
+  Homebrew 7 rejects, and a fixed file name in `/tmp`, which made the second run fail.
+- `dotfiles-setup`: on a Mac where one of the listed files was missing, chezmoi added
+  none of them and the error was hidden. The secrets scan now looks in chezmoi's folder.
+- `macos-defaults`: the snapshot meant for undoing changes recorded only errors in zsh.
+- `docker-on-mac`: with Colima, `docker compose` failed because the Docker CLI was never
+  told where Homebrew keeps its plugins.
+- `mobile-dev-setup`: `xcodes` installs `Xcode-<version>.app`; the skill pointed at
+  `Xcode.app`, and its check script did not see any other name.
+- `mac-dev-apps`: AeroSpace is not in the official casks; it installs from its author's tap.
+- `macos-dev-setup`, `macos-system-prep`: the read-only checks ran `git` on Macs without
+  developer tools, which opens Apple's install dialog.
+- Check scripts: commented-out lines counted as active, a Homebrew line for the wrong
+  prefix passed, a disabled nvm counted as a conflict, and a failing `clang` was reported
+  as OK.
+
+### Security
+- `cloud-dev-setup`: trusts the one Databricks formula instead of the whole tap.
+- `ai-dev-tools`: vendor scripts go to a private temporary folder instead of a guessable
+  `/tmp` name, and run with the shell they are written for.
+- `homebrew-setup`: says what the install script trusts and names the signed alternative.
+- `git-ssh-identity`, `macos-dev-setup`: say why they look in `~/.ssh`. They work with
+  file names and public keys; no private key is opened or printed.
+
 ## [0.3.0] - 2026-08-31
 
 ### Added
@@ -23,7 +77,6 @@ versioning: [SemVer](https://semver.org) on the plugin manifest
 ### Fixed
 - Findings the new lint gate surfaced in this repo's own scripts, fixed at the
   source; where a rule was wrong for a line it is suppressed there with its reason.
-
 
 ### Added
 - Initial 18-skill catalog covering fresh-macOS-to-dev-environment setup

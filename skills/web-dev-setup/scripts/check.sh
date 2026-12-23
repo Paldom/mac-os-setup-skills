@@ -3,7 +3,7 @@
 fail=0
 command -v pnpm >/dev/null 2>&1 && echo "OK   pnpm: $(pnpm --version)" || echo "INFO pnpm: not installed"
 if command -v psql >/dev/null 2>&1; then
-  if psql -d postgres -Atc 'select 1;' >/dev/null 2>&1; then
+  if psql -w -d postgres -Atc 'select 1;' >/dev/null 2>&1; then
     echo "OK   postgres: reachable ($(psql --version))"
   else
     echo "FAIL postgres: psql present but connection failed (service started? PATH major matches data dir?)"

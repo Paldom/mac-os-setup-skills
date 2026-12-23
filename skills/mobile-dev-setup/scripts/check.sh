@@ -1,12 +1,16 @@
 #!/bin/sh
 # Read-only verification for mobile-dev-setup. Checks only what exists; fails on half-configured tracks.
 fail=0
-# iOS track (only if full Xcode present)
-if [ -d /Applications/Xcode.app ]; then
+# iOS track (only if a full Xcode is present: Xcode.app, Xcode-beta.app, or the
+# Xcode-<version>.app that the xcodes CLI installs, in /Applications or its XCODES_DIRECTORY)
+apps="${XCODES_DIRECTORY:-/Applications}"
+xcode="$apps/Xcode.app"
+[ -d "$xcode" ] || xcode=$(find "$apps" -maxdepth 1 -name 'Xcode*.app' ! -name 'Xcodes.app' 2>/dev/null | sort | tail -1)
+if [ -n "$xcode" ]; then
   devdir=$(xcode-select -p 2>/dev/null)
   case "$devdir" in
-    */Xcode.app/*) echo "OK   xcode-select: $devdir" ;;
-    *) echo "FAIL xcode-select points at '$devdir' - run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer"; fail=1 ;;
+    */Xcode*.app/*) echo "OK   xcode-select: $devdir" ;;
+    *) echo "FAIL xcode-select points at '$devdir' - run: sudo xcode-select -s '$xcode/Contents/Developer'"; fail=1 ;;
   esac
   if xcodebuild -version >/dev/null 2>&1; then
     echo "OK   xcodebuild: $(xcodebuild -version 2>/dev/null | head -1)"

@@ -69,15 +69,16 @@ mise use -g go@latest
 # mise use -g ruby@3
 
 # Python - uv owns it
-uv python install 3.13        # 3.14 is current; 3.13 has the broadest wheel coverage - ask
+uv python install 3.14        # 3.15 is newest, but many packages have no 3.15 wheels yet - ask
 # Plain `python3` on PATH from uv too? add --default (shims into ~/.local/bin -
 # make sure that dir is on PATH):
-#   uv python install 3.13 --default
+#   uv python install 3.14 --default
 uv tool install ruff          # CLI tools (pipx replacement; installs to ~/.local/bin)
 # projects: uv init / uv add / uv run / uv sync
 
 # Rust - rustup (brew formula; NOT brew's `rust`)
-export PATH="$(brew --prefix rustup)/bin:$PATH"   # + grep-guarded .zshrc line
+export PATH="$HOMEBREW_PREFIX/opt/rustup/bin:$PATH"   # current shell
+grep -q 'opt/rustup/bin' ~/.zshrc || echo 'export PATH="$HOMEBREW_PREFIX/opt/rustup/bin:$PATH"' >> ~/.zshrc
 rustup default stable
 ```
 
@@ -115,7 +116,8 @@ exactly one manager's path).
 Done means: every requested runtime installed with exactly one manager
 active per runtime, global defaults set, init lines present once,
 fresh-shell verification passes, and any pre-existing setup was preserved
-or consciously replaced.
+or consciously replaced. The check script counts a manager only when a zsh
+startup file activates it, so a kept but disabled `~/.nvm` passes.
 
 ## Gotchas
 
@@ -128,8 +130,8 @@ or consciously replaced.
   — update via `brew upgrade uv`.
 - mise's `.nvmrc` parsing is opt-in (the `idiomatic_version_file` setting
   above); without it, per-project Node pins silently don't apply.
-- Node's corepack no longer ships with Node 25+ — pnpm/yarn install
-  changed; that's `web-dev-setup` territory.
+- Node's corepack is gone since Node 25, so today's LTS (26) has none —
+  pnpm/yarn install changed; that's `web-dev-setup` territory.
 - Homebrew's `openjdk` formulae are keg-only and need a `sudo ln -sfn`
   step before `java_home` sees them — Temurin casks and mise's java avoid
   this.

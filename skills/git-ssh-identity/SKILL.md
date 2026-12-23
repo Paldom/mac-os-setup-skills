@@ -22,6 +22,10 @@ block.
 
 - **Never overwrite an existing key.** Check `ls ~/.ssh/` first; creating
   over `id_ed25519` destroys access. New purpose → new filename.
+- **Why this skill looks in `~/.ssh` at all:** to see which key names are
+  taken and to register the public half with GitHub. It works with file names
+  and `.pub` files. Never open, print, copy or upload a private key; only
+  Apple's `ssh-add` and `ssh-keygen` read it, on this machine.
 - Passphrases and tokens never appear in chat, files, or command args; auth
   flows are browser-based (`gh auth login`) or interactive (`ssh-keygen`
   prompts).
@@ -73,7 +77,7 @@ git config --global core.excludesfile ~/.gitignore_global
 First inspect what already exists — both keys and effective config:
 
 ```sh
-ls ~/.ssh/id_* 2>/dev/null                          # existing keys? pick ONE with the user
+find ~/.ssh -maxdepth 1 -type f 2>/dev/null         # names only: existing keys? pick ONE with the user
 ssh -G github.com | grep -Ei '^(identityfile|identityagent)'   # existing config/1Password agent?
 ```
 
@@ -137,9 +141,14 @@ git config --global tag.gpgsign true
 ```
 
 **Upload the same public key a second time** on GitHub with type
-**Signing** (`gh ssh-key add "$KEY.pub" --type signing`) — authentication
-and signing entries are separate; skipping this leaves commits
-"Unverified".
+**Signing** — authentication and signing entries are separate; skipping this
+leaves commits "Unverified". The token from `gh auth login` may not do that;
+it needs one more scope, granted in the browser:
+
+```sh
+gh auth refresh -h github.com -s write:ssh_signing_key
+gh ssh-key add "$KEY.pub" --type signing
+```
 
 Local verification needs an allowed-signers file (idempotent; use the
 identity email from step 1, not directory-dependent `git config`):

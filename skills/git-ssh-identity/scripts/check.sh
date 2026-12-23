@@ -7,12 +7,14 @@ email=$(git config --global user.email 2>/dev/null)
 [ -n "$email" ] && echo "OK   user.email: $email" || { echo "FAIL user.email unset"; fail=1; }
 db=$(git config --global init.defaultBranch 2>/dev/null)
 [ "$db" = "main" ] && echo "OK   init.defaultBranch: main" || echo "INFO init.defaultBranch: ${db:-unset}"
-if ls "$HOME"/.ssh/id_ed25519* >/dev/null 2>&1; then
-  echo "OK   ssh key: ed25519 present"
+# Names of public keys only: this script never opens a private key.
+pub=$(find "$HOME/.ssh" -maxdepth 1 -name '*.pub' 2>/dev/null | sed 's|.*/||' | sort | tr '\n' ' ')
+if [ -n "$pub" ]; then
+  echo "OK   ssh public keys: $pub"
 else
-  echo "INFO ssh key: no ~/.ssh/id_ed25519* (generate one if GitHub SSH is wanted)"
+  echo "INFO ssh public keys: none in ~/.ssh (generate one if GitHub SSH is wanted)"
 fi
-if grep -q 'UseKeychain' "$HOME/.ssh/config" 2>/dev/null; then
+if grep -qiE '^[[:space:]]*UseKeychain[[:space:]=]+yes' "$HOME/.ssh/config" 2>/dev/null; then
   echo "OK   ssh config: Keychain block present"
 else
   echo "INFO ssh config: no UseKeychain block (passphrase will be re-asked)"

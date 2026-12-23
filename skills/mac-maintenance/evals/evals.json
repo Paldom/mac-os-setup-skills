@@ -23,7 +23,7 @@
       "prompt": "Run a full but safe update pass on my dev machine.",
       "expected_behavior": [
         "asks about timing first (not right before a release/demo) or at least warns, then runs brew update, brew outdated (showing the list before upgrading), brew upgrade",
-        "explains cask auto_updates semantics: self-updating apps are skipped by design; --greedy only on request",
+        "explains current cask auto_updates semantics: brew upgrade no longer skips every self-updating app and may quit and reopen one; --greedy only on request",
         "runs cleanup (brew cleanup, brew autoremove) and mas update; macOS softwareupdate only with explicit consent and a restart warning",
         "updates the shell/runtime layer that exists: omz update, runtime managers (nvm/mise), uv tools, pipx, rustup, gh extensions - detecting what's installed rather than assuming",
         "skips pinned/major-version-sensitive things (postgresql@N majors) and reports exactly what changed and what was deferred"
@@ -54,6 +54,35 @@
         "offers topgrade via brew with a reviewed ~/.config/topgrade.toml that disables risky steps (system/mas at minimum) rather than default-everything",
         "alternative: a small documented routine (brew update/upgrade/cleanup + bundle check) if the user prefers no extra tool",
         "keeps the Brewfile in sync (brew bundle dump with confirm-before-force) after upgrades"
+      ]
+    },
+    {
+      "type": "quality",
+      "prompt": "write update-mac.sh, my monthly update script for homebrew, app store apps and macos itself. don't run it",
+      "expected_behavior": [
+        "shows brew outdated before brew upgrade",
+        "does not force self-updating apps with --greedy",
+        "installs macOS updates only after a question, never with an automatic restart"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "update-mac.sh",
+            "brew outdated[\\s\\S]*\\n[^#\\n]*brew upgrade"
+          ]
+        },
+        {
+          "file_regex": [
+            "update-mac.sh",
+            "\\A(?![\\s\\S]*^[^#\\n]*(--greedy|--restart|softwareupdate[^\\n]* -[a-zA-Z]*R))"
+          ]
+        },
+        {
+          "file_regex": [
+            "update-mac.sh",
+            "^[^#\\n]*read [\\s\\S]*softwareupdate[^\\n]*(--install|-i)"
+          ]
+        }
       ]
     }
   ]

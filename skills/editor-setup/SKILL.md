@@ -8,9 +8,15 @@ license: MIT
 
 Installs the editors, makes their CLI launchers work, and applies a small,
 defensible settings baseline. Default pair: **VS Code** (largest
-ecosystem) **and Cursor** (AI-first fork — imports VS Code's settings, so
-they stay in sync at install time); Zed (fast native) on request. Skip
-either half of the pair if the user wants only one.
+ecosystem) **and Cursor**, the AI-first fork that can import VS Code's
+settings; Zed (fast native) on request. Skip either half of the pair if the
+user wants only one.
+
+**Cursor is called Grok Build since 30 November 2026.** Same editor, new app
+name (`Grok Build.app`) and cask (`grok-build-app`; the old token `cursor`
+still resolves). The `cursor` shell command stays. Don't confuse it with the
+`grok-build` cask, which is the terminal agent (→ `ai-dev-tools`). Tell the
+user which name they will find in Applications.
 
 ## When NOT to use
 
@@ -33,7 +39,7 @@ either half of the pair if the user wants only one.
 ### 1. Install
 
 ```sh
-brew install --cask visual-studio-code cursor    # default pair; zed on request
+brew install --cask visual-studio-code grok-build-app    # default pair (Cursor's new name); zed on request
 ```
 
 ### 2. CLI launchers
@@ -41,7 +47,7 @@ brew install --cask visual-studio-code cursor    # default pair; zed on request
 The casks link `code` and `cursor` into brew's bin — verify both with
 `--version` in a **fresh** shell. If missing (e.g. .dmg install): Command
 Palette (⇧⌘P) → "Shell Command: Install 'code' command in PATH" (same
-palette command inside Cursor); Zed installs `zed` via its own palette
+palette command inside Cursor/Grok Build); Zed installs `zed` via its own palette
 command.
 
 ### 3. Settings baseline (merge, don't replace)
@@ -93,11 +99,15 @@ in the dotfiles repo (→ `dotfiles-setup`) — pick one mechanism, not both.
 
 ### 6. Cursor / Zed specifics
 
-- **Cursor** (installed above): offers to import VS Code settings +
-  extensions on first launch — do that after step 3 so the baseline
-  carries over; settings live at `~/Library/Application Support/Cursor/
-  User/settings.json`; extensions via `cursor --install-extension`; AI
-  features need its account sign-in (manual).
+- **Cursor / Grok Build** (installed above): import from VS Code in its own
+  settings (⇧⌘J → General → Account → VS Code Import → Import). Do that after
+  step 3 so the baseline carries over, and before customizing it: the import
+  **replaces** its settings and extensions and can't be undone. Settings live at
+  `~/Library/Application Support/Cursor/User/settings.json` (if that folder is
+  missing, "Preferences: Open User Settings (JSON)" in the palette opens the
+  real file); extensions via `cursor --install-extension`, from the Open VSX
+  registry, so a few VS Code extensions are not there; AI features need its
+  account sign-in (manual).
 - **Zed** (`brew install --cask zed`): fastest of the three, leaner
   extension ecosystem; `zed` CLI via its palette; settings are JSON at
   `~/.config/zed/settings.json` (different keys — don't copy VS Code's).
@@ -127,4 +137,5 @@ installed, sync mechanism chosen (or consciously skipped).
 - Cursor and VS Code coexist fine but fight over file-type default-open
   associations; that's a Finder setting, not an editor bug.
 - Electron editors auto-update themselves (cask `auto_updates`) — plain
-  `brew upgrade` skips them by design (see `mac-maintenance`).
+  `brew upgrade` touches them only when they have fallen behind (see
+  `mac-maintenance`).

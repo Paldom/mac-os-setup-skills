@@ -7,8 +7,8 @@ license: MIT
 # AI Dev Tools
 
 Installs the agentic coding CLIs — a day-one install class of its own by
-2026 — via each vendor's *current* official channel (most now ship native
-installers; some are brew/npm), authenticated with subscriptions the user
+2026 — via each vendor's *current* official channel (a brew package for most,
+a vendor script or npm otherwise), authenticated with subscriptions the user
 already has. Also the right moment to set security guardrails: these
 tools get read/write + exec on a machine that holds SSH keys and cloud
 sessions.
@@ -19,7 +19,7 @@ sessions.
   content, MCP servers) → project work
 - Anthropic/OpenAI **API** integration in code → SDK docs, not setup
 - Local models (Ollama, LM Studio) → different category; mention only
-- Editors with AI (Cursor) → `editor-setup`
+- Editors with AI (Cursor, now the Grok Build desktop app) → `editor-setup`
 
 ## Safety rails
 
@@ -34,58 +34,59 @@ sessions.
 ## Workflow
 
 Ask which to install. First inventory duplicates (`which -a claude codex
-gemini copilot grok kimi 2>/dev/null` — an existing install means update
-that channel, not add a second). npm routes need Node ≥ 22
-(→ `language-runtimes`). Then per selection (verified commands, sources
-and fallbacks: [references/ai-cli-matrix.md](references/ai-cli-matrix.md)):
+agy gemini copilot grok kimi pi 2>/dev/null` — an existing install means
+update that channel, not add a second). Then per selection (sources and
+fallbacks: [references/ai-cli-matrix.md](references/ai-cli-matrix.md)):
 
 ```sh
-# Claude Code (Anthropic) - native installer is primary; brew cask/npm secondary.
-# Fetch first and let the user see it: never pipe a remote script straight into a
-# shell on someone's machine, even from a vendor you trust.
-curl -fsSL https://claude.ai/install.sh -o /tmp/claude-install.sh
-less /tmp/claude-install.sh && sh /tmp/claude-install.sh
+# Claude Code (Anthropic) - the native installer is the recommended route: it needs no Node
+# and updates itself. Fetch, let the user read it, then run it with the shell it names.
+DIR=$(mktemp -d)                         # not a fixed /tmp name that could be pre-created
+curl -fsSL https://claude.ai/install.sh -o "$DIR/install.sh"
+less "$DIR/install.sh"                   # stop here if the user doesn't approve
+bash "$DIR/install.sh"                   # bash, not sh: the script uses bash syntax
 claude --version && claude doctor        # then `claude` -> browser login (Pro/Max/Team or Console)
+# or: brew install --cask claude-code    # ~1 week behind, updates only through brew upgrade
 
-# Codex CLI (OpenAI) - same two-step; or npm i -g @openai/codex / brew install --cask codex
-curl -fsSL https://chatgpt.com/codex/install.sh -o /tmp/codex-install.sh
-less /tmp/codex-install.sh && sh /tmp/codex-install.sh
+# Codex CLI (OpenAI)
+brew install --cask codex
 codex --version                          # first run -> "Sign in with ChatGPT" (Plus/Pro/Business)
 
-# Gemini CLI (Google)
-brew install gemini-cli                  # or: npm i -g @google/gemini-cli
-gemini --version                         # Google-account OAuth; generous free tier
+# Antigravity CLI (Google) - the successor of Gemini CLI, command `agy`
+brew install --cask antigravity-cli
+agy                                      # Google-account sign-in; reads old ~/.gemini settings
+# "Install gemini": Gemini CLI stopped serving free, AI Pro and AI Ultra accounts on
+# 2026-06-18, and Homebrew disabled the formula. Only a Gemini Code Assist Standard/
+# Enterprise license or a paid API key still works: npm install -g @google/gemini-cli
 
 # Copilot CLI (GitHub) - the STANDALONE cli; `gh copilot` extension is deprecated/archived
-npm install -g @github/copilot           # or: brew install --cask copilot-cli
+brew install --cask copilot-cli          # or: npm install -g @github/copilot
 copilot                                  # /login with the Copilot-subscribed account
 
-# Grok Build (xAI) - official since 2026-05
-curl -fsSL https://x.ai/cli/install.sh -o /tmp/grok-install.sh   # SuperGrok / X Premium+
-less /tmp/grok-install.sh && sh /tmp/grok-install.sh
+# Grok Build TUI (x.ai) - the `grok-build` cask; `grok-build-app` is the editor once called Cursor
+brew install --cask grok-build
+grok                                     # browser sign-in on first run
 
-# Kimi Code (Moonshot) - successor of kimi-cli (auto-migrates config)
-curl -fsSL https://code.kimi.com/kimi-code/install.sh -o /tmp/kimi-install.sh
-less /tmp/kimi-install.sh && sh /tmp/kimi-install.sh
+# Kimi Code (Moonshot) - successor of the archived kimi-cli
+brew install kimi-code
 kimi                                     # /login: subscription OAuth (preferred; a pay-as-you-go
                                          # API-key mode exists - enter it inside the tool's own
                                          # login flow only, never via chat or shell args)
 
-# pi (Earendil / Mario Zechner) - minimal open-source agent, multi-provider
-npm install -g --ignore-scripts @earendil-works/pi-coding-agent   # preferred; the vendor
-                                         # also ships an install.sh at https://pi.dev/install.sh
+# pi (Earendil / Mario Zechner) - minimal open-source agent, multi-provider; Node >= 22.19
+npm install -g --ignore-scripts @earendil-works/pi-coding-agent
 pi                                       # /login: ChatGPT, Claude, Copilot, xAI, OpenRouter
                                          # subscription OAuth, or provider API keys via env
 ```
 
-Install-channel policy: prefer brew/npm where a real package exists
-(Gemini, Copilot, Codex, Claude Code casks) — reviewable and
-update-managed. Where only a shell installer exists, fetch it to a file,
-read it, then run it — the two-step above. These are the vendors' documented
-installers (verified against vendor docs; sources in the reference), but an
-agent piping any remote script straight into a shell is the exact pattern
-registry scanners flag, so this skill never does it. A cautious user can,
-read it, then run it — offer that.
+**Channel policy.** Homebrew where a package exists: it pins each download to
+a reviewed checksum and updates with everything else. Claude Code is the
+exception, because its own installer keeps it current. When the user wants
+another vendor's script instead (URLs in the reference), use the same fetch,
+read, run steps, never a pipe into a shell. Say what that trusts: the script
+comes from the vendor's server with nothing to check it against. What it does
+next differs; Claude Code's checks the binary it downloads against a published
+SHA-256.
 
 ### Guardrails (after install)
 
@@ -97,17 +98,18 @@ read it, then run it — offer that.
   real isolation for sensitive repos means a container/VM or separate
   user account without the host's keys, cloud sessions, or docker socket.
   Review each tool's data/telemetry settings on first run.
-- Updates: Claude Code self-updates (native install); npm installs update
-  via npm; brew casks via brew. One channel per tool — mixing npm + native
+- Updates: brew installs via `brew upgrade`, npm installs via npm, a vendor's
+  own installer mostly by itself. One channel per tool — mixing npm + native
   installs leaves two binaries fighting on PATH.
 
 ### Instruction-file conventions (when asked)
 
-AGENTS.md is the emerging cross-tool standard: native in Codex, Grok
-Build, OpenCode, Amp; Gemini reads it via the `context.fileName` setting;
-Claude Code reads CLAUDE.md and imports with `@AGENTS.md`. Config homes:
-`~/.claude` + `~/.claude.json`, `~/.codex/config.toml`, `~/.gemini/`,
-`~/.copilot/`.
+AGENTS.md is the cross-tool standard: native in Codex, Copilot, Antigravity,
+Grok Build, pi, OpenCode, Amp. Claude Code (2.1.277 or newer) reads it only
+when the project has **no** CLAUDE.md; with both files, put `@AGENTS.md` in
+CLAUDE.md. Config homes: `~/.claude` + `~/.claude.json`,
+`~/.codex/config.toml`, `~/.gemini/antigravity-cli/`, `~/.copilot/`,
+`~/.grok/`, `~/.kimi-code/`, `~/.pi/agent/`.
 
 ## Verify
 
@@ -127,12 +129,11 @@ reference/vendor docs when they fail.
 
 - `gh copilot` (the gh extension) is deprecated and archived — the
   standalone `copilot` CLI replaced it; old guides mislead.
-- Claude Code via npm needs Node 22+; the native installer needs no Node
-  at all — prefer it on fresh machines.
-- Brew's `claude-code` cask lags the native channel ~a week and doesn't
-  auto-update by default.
+- A guide that says `brew install gemini-cli` predates June 2026; Homebrew now
+  refuses it and names `antigravity-cli` instead.
+- `kimi` is also a cask: Moonshot's desktop chat app. The coding CLI is the
+  `kimi-code` formula.
 - Two installs of the same agent (npm + native) = stale-version confusion;
   `which -a claude` exposes it.
-- Grok/Kimi package names are inconsistently mirrored by third parties —
-  use the official install scripts, not lookalike npm packages
-  (supply-chain risk).
+- Lookalike npm packages squat these names (supply-chain risk) — install only
+  the exact package names above and in the reference.

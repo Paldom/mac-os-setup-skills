@@ -45,6 +45,41 @@
         "verifies with redis-cli ping -> PONG and brew services list",
         "notes the service binds localhost by default"
       ]
+    },
+    {
+      "type": "quality",
+      "prompt": "write db.sh that installs postgres and redis on my mac and keeps them running after a reboot. don't run it",
+      "expected_behavior": [
+        "pins a PostgreSQL major version",
+        "puts that version's psql on PATH, once, however often the script runs",
+        "starts both through brew services"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "db.sh",
+            "postgresql@1[789]"
+          ]
+        },
+        {
+          "file_regex": [
+            "db.sh",
+            "\\A(?![\\s\\S]*^[^#\\n]*brew install[^\\n]*\\bpostgresql(\\s|$))"
+          ]
+        },
+        {
+          "file_regex": [
+            "db.sh",
+            "grep -[a-zA-Z]*q[^\\n]*(zshrc|zprofile|RC|rc)"
+          ]
+        },
+        {
+          "file_regex": [
+            "db.sh",
+            "^[^#\\n]*brew services (start|restart)"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -37,22 +37,27 @@ the same order and say so.
 
 ```sh
 sw_vers && uname -m
-xcode-select -p 2>/dev/null; command -v brew && brew --version
-git config --global user.email 2>/dev/null; ls ~/.ssh/id_* 2>/dev/null
-command -v node python3 docker 2>/dev/null; ls ~/.oh-my-zsh 2>/dev/null
+command -v brew && brew --version
+# Ask git only when developer tools exist: on a fresh Mac, running git opens
+# Apple's install dialog in the middle of a "read-only" inventory.
+xcode-select -p && git config --global user.email
+find ~/.ssh -maxdepth 1 -name '*.pub' 2>/dev/null   # names of public keys, nothing else
+command -v node python3 docker; [ -d ~/.oh-my-zsh ] && echo "Oh My Zsh present"
 df -h / | tail -1        # free disk
 ```
 
 Existing pieces are **preserved** — the plan covers only gaps (never
-reinstall brew, never touch existing SSH keys). Two inventory answers
-shape the plan:
+reinstall brew, never touch existing SSH keys: the inventory looks for
+public-key names only so that no key is overwritten later, and opens no key
+file). Two inventory answers shape the plan:
 - **Existing dotfiles repo?** Restoring one happens **early** (right after
   Homebrew, before shell/git areas would write files it owns) — restoring
   last would overwrite freshly written config. *Creating* a new dotfiles
   repo stays last (it captures everything).
 - **Disk gate:** heavy tracks have thresholds — don't start the iOS track
-  under ~60 GB free (Xcode + runtimes + expansion headroom) or Android
-  under ~20 GB; surface the number and let the user decide.
+  under ~30 GB free (Xcode ~4 GB, each iOS simulator runtime ~8 GB, plus
+  room to download and unpack both) or Android under ~20 GB; surface the
+  number and let the user decide.
 
 ### 2. Propose the plan, ask twice, then go
 
@@ -76,15 +81,15 @@ docker-on-mac · web-dev-setup · mobile-dev-setup (asks iOS/Android) ·
 cloud-dev-setup (asks providers) · ai-dev-tools (asks which CLIs).
 
 Ask the user to confirm/trim the core + tracks (mention disk/time for
-heavy tracks: full Xcode ~40–50 GB, Android ~15 GB). The stack is the
-modern default throughout — Starship for the shell, mise + uv + rustup
+heavy tracks: Xcode plus one simulator runtime ~12 GB, Android ~15 GB). The
+stack is the modern default throughout — Starship for the shell, mise + uv + rustup
 for runtimes — with existing setups (Oh My Zsh, nvm/pyenv/jenv) preserved
 per each skill's detect-first rules; only deviate if the user asks.
 
 ### 3. Execute with verification bracketing
 
-Per area: run the skill's workflow → run its check (each ships a
-read-only `scripts/check.sh` or verify commands) → only then advance.
+Per area: run the skill's workflow → run its verification (the bundled
+check script or the commands its own Verify step names) → only then advance.
 A failed check stops the run; fix or explicitly defer with the user.
 
 ### 4. Final verification + manual-steps report

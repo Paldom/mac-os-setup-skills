@@ -52,12 +52,16 @@ aws sts get-caller-identity --profile work    # verify
 ```
 
 IAM Identity Center (SSO) short-term credentials are AWS's recommended
-workforce auth; long-term IAM keys are explicitly "not recommended".
+workforce auth; long-term IAM keys are explicitly "not recommended". No
+Identity Center (a personal account, a small team)? `aws login --profile
+<name>` signs in with the normal console login in the browser and refreshes
+temporary credentials for up to 12 hours (AWS CLI 2.32 or newer). That, not an
+access key, is the answer to "I don't have SSO".
 
 ### Azure
 
 ```sh
-brew install azure-cli     # Microsoft's official documented macOS method
+brew install azure-cli     # Microsoft's documented macOS method (a cask since 2026, same command)
 az login                   # browser; subscription selector on success
 az account show
 ```
@@ -65,30 +69,27 @@ az account show
 ### Google Cloud
 
 Two channels — pick one, don't mix. The cask is the practical default
-here; the vendor path is the arch-specific tarball from
+here; the other is the arch-specific tarball from
 docs.cloud.google.com/sdk/docs/install (download, extract,
 `./google-cloud-sdk/install.sh`):
 
 ```sh
-brew install --cask gcloud-cli    # community cask (renamed from google-cloud-sdk)
+brew install --cask gcloud-cli    # renamed from google-cloud-sdk
 gcloud init                       # auth + creates a named configuration - name it (e.g. "work")
 gcloud config configurations list
 ```
 
 `gcloud auth login` = the CLI's own credentials; `gcloud auth
 application-default login` = ADC for SDKs/Terraform — different stores,
-teams need both more often than they think. Updates: channel A →
-`gcloud components update`; channel B → `brew upgrade --cask gcloud-cli`
+teams need both more often than they think. Updates: tarball →
+`gcloud components update`; cask → `brew upgrade --cask gcloud-cli`
 (avoid mixing the two update paths).
 
 ### Databricks
 
 ```sh
-brew tap databricks/tap
-# Homebrew 6+: trust the third-party tap explicitly (older brew lacks the
-# command - then the tap prompt itself is the consent step; if trust FAILS
-# on brew 6, stop and investigate rather than bypassing it):
-brew help trust >/dev/null 2>&1 && brew trust databricks/tap
+# The full name trusts this one formula. Don't `brew trust databricks/tap`: that
+# trusts everything the tap will ever hold. If Homebrew refuses, stop and look.
 brew install databricks/tap/databricks
 # Use the EXACT workspace URL (AWS: https://<ws>.cloud.databricks.com,
 # Azure: https://adb-<id>.<n>.azuredatabricks.net, GCP: https://<ws>.gcp.databricks.com):

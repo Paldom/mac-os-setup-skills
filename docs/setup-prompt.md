@@ -9,9 +9,9 @@ answer the plan questions it asks.
 ```
 Set up this Mac into a working development environment using the mac-os-setup-skills catalog, driving each area skill in order and verifying every step. Work plan-first: no installs before I approve the plan. NEVER run git commit or push; never store secrets, API keys, or recovery keys in files or chat.
 
-Phase 0 - Inventory & plan: run read-only checks (sw_vers, uname -m, xcode-select -p, command -v brew git node docker, ls ~/.ssh, df -h /). Present a plan: core sequence plus optional tracks (apps, docker, web, mobile, cloud, ai) with disk/time costs (full Xcode ~40-50 GB). The stack is the modern default (Starship; mise for Node/Java/Go + uv for Python + rustup; VS Code + Cursor) with existing setups preserved. Ask me: (a) which optional tracks; (b) mobile: iOS/Android/both; cloud: which providers; ai: which CLIs. Wait for approval.
+Phase 0 - Inventory & plan: run read-only checks (sw_vers, uname -m, xcode-select -p, command -v brew node docker, git config only if xcode-select -p works, public-key names in ~/.ssh, df -h /). Present a plan: core sequence plus optional tracks (apps, docker, web, mobile, cloud, ai) with disk/time costs (iOS: keep ~30 GB free). The stack is the modern default (Starship; mise for Node/Java/Go + uv for Python + rustup; VS Code + Cursor, now named Grok Build) with existing setups preserved. Ask me: (a) which optional tracks; (b) mobile: iOS/Android/both; cloud: which providers; ai: which CLIs. Wait for approval.
 
-Phase 1 - Core, strictly in this order, each gated by its skill's verification (run its scripts/check.sh where the skill ships one; stop on failure - fix or ask):
+Phase 1 - Core, strictly in this order, each gated by its skill's verification (its bundled check script or Verify commands; stop on failure - fix or ask):
 1. macos-system-prep (OS updates need my consent - they can restart; the Command Line Tools installer must FINISH before Homebrew starts)
 2. macos-security-baseline (FileVault is a manual step - give me the System Settings path; the recovery key goes to my password manager only)
 3. homebrew-setup (brew doctor green in a fresh shell; shellenv line exactly once in ~/.zprofile)

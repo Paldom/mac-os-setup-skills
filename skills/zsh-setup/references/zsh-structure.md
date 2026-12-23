@@ -1,4 +1,4 @@
-# zsh startup files on macOS — structure and templates (verified 2026-08-17)
+# zsh startup files on macOS — structure and templates (verified 2026-12-23)
 
 ## Load order and the path_helper quirk
 
@@ -98,9 +98,9 @@ eval "$(starship init zsh)"
   `$(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh` and
   `$(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh`.
   Upstream: "zsh-syntax-highlighting must be the last plugin sourced".
-- **Powerlevel10k status** (Aug 2026): README banner "VERY LIMITED SUPPORT /
-  NO NEW FEATURES / MOST BUGS WILL GO UNFIXED"; repo not archived and still
-  receives occasional commits; author (romkatv, May 2024): "powerlevel10k
+- **Powerlevel10k status** (Dec 2026): README banner "VERY LIMITED SUPPORT /
+  NO NEW FEATURES / MOST BUGS WILL GO UNFIXED"; repo not archived, and small
+  fixes still ship (1.21.0, November 2026); author (romkatv, May 2024): "powerlevel10k
   does not need ongoing active maintenance just to keep working."
   Brew formula exists (`brew install powerlevel10k`, source line
   `source $(brew --prefix)/share/powerlevel10k/powerlevel10k.zsh-theme`).

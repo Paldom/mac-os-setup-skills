@@ -26,9 +26,10 @@ decision as much as a technical one.
 
 1. **Licensing:** Docker Desktop is free only for personal use,
    education, non-commercial OSS, and businesses with **fewer than 250
-   employees AND under $10M revenue** — beyond either bound it needs a
-   paid subscription. Any **commercial** use → OrbStack requires Pro
-   (~$8/user/mo). Colima and the plain Docker CLI are free for
+   employees AND under $10M revenue** — beyond either bound, and for
+   government entities of any size, it needs a paid subscription. Any
+   **commercial** use (freelance and non-profit work included) → OrbStack
+   requires Pro (~$8/user/mo). Colima and the plain Docker CLI are free for
    everything.
 2. **Workflow:** want a GUI/dashboard → Desktop or OrbStack. Terminal-only
    fine → Colima.
@@ -40,8 +41,8 @@ decision as much as a technical one.
 | GUI | yes | yes | no |
 | Fit | cross-platform teams, org standard | Mac-first daily driver | free-policy orgs, CI-like |
 
-(Apple's own `container` tool is 1.x and macOS-26-only, no compose — watch,
-don't adopt as the daily driver.)
+(Apple's own `container` tool is 1.x, needs Apple silicon and macOS 26 or
+newer, and has no Compose — watch, don't adopt as the daily driver.)
 
 ## Safety rails
 
@@ -63,9 +64,22 @@ open -a "Docker"          # first launch: accept terms, grant privileged helper
 brew install --cask orbstack
 open -a OrbStack
 
-# Colima - engine + separate CLI client
-brew install colima docker docker-compose
+# Colima - engine + separate CLI client and plugins
+brew install colima docker docker-compose docker-buildx
 colima start              # Apple Silicon fast path: colima start --vm-type=vz --vz-rosetta
+```
+
+**Colima only:** Homebrew's `docker` does not look where Homebrew puts the
+plugins, so `docker compose` says "'compose' is not a docker command" until
+`~/.docker/config.json` names the folder. Merge the key in; the file can hold
+registry logins, so never overwrite it or print it:
+
+```sh
+CFG=~/.docker/config.json; mkdir -p ~/.docker; [ -s "$CFG" ] || echo '{}' > "$CFG"
+cp -p "$CFG" "$CFG.bak"
+MERGED=$(jq --arg dir "$(brew --prefix)/lib/docker/cli-plugins" \
+  '.cliPluginsExtraDirs = ((.cliPluginsExtraDirs // []) + [$dir] | unique)' "$CFG") \
+  && printf '%s\n' "$MERGED" > "$CFG"
 ```
 
 **The trap:** `brew install docker` (formula, no `--cask`) is the **CLI
@@ -101,8 +115,10 @@ docker buildx imagetools inspect registry/you/app:tag   # confirm both platforms
 amd64 runner (also caused by bad shebangs/CRLF — check the image arch
 first: `docker image inspect --format '{{.Architecture}}' <image>`).
 Prefer native arm64 images locally; treat amd64 emulation as a
-compatibility path. Rosetta x86 emulation is on by default in current
-Docker Desktop and OrbStack on Apple Silicon.
+compatibility path. OrbStack uses Rosetta for amd64 on its own. In Docker
+Desktop it is a switch (Settings → General → Use Rosetta for x86_64/amd64
+emulation) that exists only with the Apple Virtualization framework; Docker
+VMM, the newer engine choice, has no Rosetta and runs amd64 images slowly.
 
 ## Output spec
 
@@ -118,8 +134,8 @@ multi-arch flags if they deploy to amd64.
   tools hardcoding the sock path follow the symlink owner.
 - Colima VMs don't autostart at login by default — `brew services start
   colima` if that's wanted.
-- Docker Desktop requires macOS 14+ now; keep it updated via its own
-  updater (auto_updates cask).
+- Docker Desktop supports the current macOS and the two before it; keep it
+  updated via its own updater (auto_updates cask).
 - Bind-mount-heavy workloads (node_modules in containers) are the classic
   Mac pain — OrbStack's filesystem is the fastest of the three; or keep
   hot paths in named volumes.

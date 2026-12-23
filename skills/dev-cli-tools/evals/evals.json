@@ -46,6 +46,44 @@
         "keeps the change minimal and shows how to revert",
         "optionally suggests lazygit as a companion, not a requirement"
       ]
+    },
+    {
+      "type": "quality",
+      "prompt": "zshrc here is a copy of my ~/.zshrc. add what fzf, zoxide and eza need to work, i already brew installed them",
+      "files": {
+        "zshrc": "export EDITOR=vim\nexport PATH=\"$HOME/bin:$PATH\"\nalias gs=\"git status\"\n"
+      },
+      "expected_behavior": [
+        "adds fzf's own shell integration line instead of the old install script",
+        "runs compinit before zoxide's init, because this file has none",
+        "does not replace ls with eza unasked"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "zshrc",
+            "^[^#\\n]*fzf --zsh"
+          ]
+        },
+        {
+          "file_regex": [
+            "zshrc",
+            "^[^#\\n]*compinit[\\s\\S]*^[^#\\n]*zoxide init zsh"
+          ]
+        },
+        {
+          "file_regex": [
+            "zshrc",
+            "\\A(?![\\s\\S]*^\\s*alias ls=)"
+          ]
+        },
+        {
+          "file_regex": [
+            "zshrc",
+            "alias gs=\"git status\""
+          ]
+        }
+      ]
     }
   ]
 }

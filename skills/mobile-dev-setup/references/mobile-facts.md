@@ -1,23 +1,27 @@
-# Mobile toolchain facts (verified against Apple/Google/project docs, 2026-08-17)
+# Mobile toolchain facts (verified against Apple/Google/project docs, 2026-12-23)
 
 Fast-moving — re-verify versions before pinning anything.
 
 ## Xcode
 
-- Apple renumbered Xcode to match OS versions: current stable line is
-  **Xcode 26.x** (26.6 mid-2026); Xcode 27 beta announced WWDC26. Xcode
-  26.3+ includes agentic coding/MCP support.
+- Apple renumbered Xcode to match OS versions: current stable is
+  **Xcode 27.3** (2026-12-14). Every 27.x needs **macOS 26.6 or newer**
+  (xcodereleases.com). Xcode 26.3+ includes agentic coding/MCP support.
 - Install paths: Mac App Store (latest stable only) · developer.apple.com/
   download (betas + back versions; Apple ID) · `xcodes` CLI
-  (`brew install xcodesorg/made/xcodes`; a homebrew-core `xcodes` formula
-  also exists now; GUI: `brew install --cask xcodes`). **No `xcode` cask.**
+  (`brew install xcodesorg/made/xcodes`, or plain `brew install xcodes` from
+  homebrew-core; GUI: `brew install --cask xcodes-app`). **No `xcode` cask.**
+- `xcodes install` puts the app at `/Applications/Xcode-<version>.app`; add
+  `--select` to point the toolchain at it in the same step.
 - Post-install (all verified against current xcodebuild):
   `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`,
   `sudo xcodebuild -license accept`, `sudo xcodebuild -runFirstLaunch`,
   `xcodebuild -downloadPlatform iOS` (also watchOS/tvOS/visionOS;
   `-downloadAllPlatforms`; `-checkFirstLaunchStatus`).
-- Disk: Xcode 26 is leaner than 15/16 era but still plan ~30–35 GB app +
-  5–8 GB per simulator runtime → keep ~40–50 GB free.
+- Disk: Xcode 26 and 27 are far smaller than the 15/16 era. Measured:
+  26.5 = 4.8 GB, 27.0 = 3.5 GB installed (27.3 downloads as a 2.1 GB .xip);
+  each iOS simulator runtime is ~8 GB, watchOS ~4 GB
+  (`xcrun simctl runtime list -v`). Keep ~30 GB free for the first install.
 - CLT vs full Xcode: CLT = clang/git/make + macOS SDK only. iOS SDKs,
   Simulator, `xcodebuild` project builds, signing/archiving, SwiftUI
   previews all need full Xcode.
@@ -45,21 +49,22 @@ Fast-moving — re-verify versions before pinning anything.
 
 ## CocoaPods / SPM
 
-- CocoaPods is in **maintenance mode** (support plans announced 2024):
-  security fixes + ~2 releases/yr. **Trunk goes permanently read-only
-  2026-12-02** (existing pods keep resolving). `brew install cocoapods`
-  still valid (1.17.x).
+- CocoaPods is in **maintenance mode**. **Trunk is read-only since
+  2026-12-02**: existing pods keep resolving, no new versions are published
+  there (blog.cocoapods.org). `brew install cocoapods` still valid (1.17.x).
 - New native iOS: Swift Package Manager is the default.
-- React Native: ships **precompiled XCFrameworks** by default (RN 0.84+/
-  Expo SDK 56); still links via CocoaPods today; SPM migration is the
-  announced roadmap. Install cocoapods when the project has a Podfile.
+- React Native: **Swift Package Manager is the default for new projects since
+  0.89** (December 2026, reactnative.dev/blog). Existing projects with a
+  Podfile stay on CocoaPods until they migrate; install cocoapods for those.
 
 ## React Native / Flutter
 
 - RN docs recommend **Expo** ("we recommend using a Framework") — manual
-  env setup only for framework-less apps. Manual needs: Node ≥ 22.11,
+  env setup only for framework-less apps. Manual needs: Node 22.13+, 24.3+ or
+  26 (the `react-native` 0.89 package's own requirement),
   `brew install watchman`, full Xcode (+pods per project), Android Studio
-  + `zulu@17`-class JDK + SDK Platform per RN docs. Doctor:
+  + JDK 17 (RN docs: "You may encounter problems using higher JDK versions") +
+  SDK Platform per RN docs. Doctor:
   `npx @react-native-community/cli doctor` (CLI unbundled since RN 0.77).
 - Flutter: install via VS Code extension (docs-recommended quick start) or
   manual SDK zip; community cask `flutter` exists. **Rosetta no longer

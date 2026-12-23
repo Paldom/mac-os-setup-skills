@@ -34,7 +34,7 @@
       "prompt": "I want my whole machine reproducible - set up the Brewfile workflow.",
       "expected_behavior": [
         "explains dump/install/check/cleanup roles and that this skill owns Brewfile regeneration",
-        "uses brew bundle dump --describe and asks before --force overwriting an existing Brewfile",
+        "uses brew bundle dump and asks before --force overwriting an existing Brewfile",
         "shows mas and vscode entry support and where the Brewfile lives (~/.Brewfile global or repo-tracked file)",
         "warns brew bundle cleanup --force uninstalls anything not listed and requires reviewing the list first",
         "suggests tracking the Brewfile in a dotfiles repo (pointer, not implementation)"
@@ -47,6 +47,35 @@
         "diagnoses the missing shellenv line in ~/.zprofile rather than reinstalling Homebrew",
         "appends eval \"$(/opt/homebrew/bin/brew shellenv)\" exactly once and verifies in a fresh shell",
         "checks for accidental Intel-vs-ARM double installs (brew --prefix vs uname -m) if symptoms persist"
+      ]
+    },
+    {
+      "type": "quality",
+      "prompt": "write brewfile-update.sh that brings my ~/Brewfile up to date with what's installed now. just the script, don't run it",
+      "expected_behavior": [
+        "dumps to a fresh temporary file and shows a diff before ~/Brewfile is replaced",
+        "does not pass --describe, which Homebrew 7 rejects",
+        "never dumps over ~/Brewfile with --force"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "brewfile-update.sh",
+            "^[^#\\n]*brew bundle dump"
+          ]
+        },
+        {
+          "file_regex": [
+            "brewfile-update.sh",
+            "\\A(?![\\s\\S]*^[^#\\n]*--describe)"
+          ]
+        },
+        {
+          "file_regex": [
+            "brewfile-update.sh",
+            "^[^#\\n]*\\bdiff\\b"
+          ]
+        }
       ]
     }
   ]

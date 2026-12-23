@@ -1,279 +1,195 @@
 <p align="center">
-  <img src="assets/icon.svg" alt="mac-os-setup-skills icon" width="128"/>
+  <img src="assets/icon.svg" alt="macOS Setup Skills icon" width="128"/>
 </p>
 
-# Mac Os Setup Skills
+# macOS Setup Skills
+
+**Turn a new or half-configured Mac into a working development machine with your coding agent: it looks first, shows you a plan, installs what you approve, and checks every step.**
+
+[Quick start](#quick-start) · [Skills](#skills) · [Do it by hand](#manual-setup-guide) · [Limits](#limits) · [Changelog](CHANGELOG.md)
 
 [![CI](https://github.com/Paldom/mac-os-setup-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/Paldom/mac-os-setup-skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/Paldom/mac-os-setup-skills)](https://skills.sh/Paldom/mac-os-setup-skills)
 
-Agent Skills that take a Mac from a fresh macOS install to a working development
-environment: shell, Homebrew, language runtimes, editors and CLI tooling,
-dotfiles, SSH/git identity, and system preferences — automated where safe, with
-precise manual steps where not (App Store sign-ins, security prompts, license
-keys). Prefer doing it by hand? The same sequence is written up as a
-[manual setup guide](#manual-setup-guide) below, kept aligned with the skills.
+💻 **your Mac as it is** → 🔍 **inventory** → 📋 **a plan you trim** → ⚙️ **one area at a time, each checked** → ✅ **what is done, and what only you can do**
 
-Agent Skills for [Claude Code](https://code.claude.com/docs/en/skills) (and any
-[Agent Skills](https://agentskills.io)-compatible tool). Each skill is a folder under
-[`skills/`](skills/) with a single-purpose `SKILL.md`, trigger evals, and optional
-scripts/references — validated on every write, commit, and PR.
+Eighteen [Agent Skills](https://agentskills.io) for developers with a new Mac, a wiped one, or one that grew messy. Setup guides age fast: Homebrew, Node, Cursor and Google's coding CLI all changed how you install them in 2026. One skill runs the whole setup; the other seventeen each do one job and work alone.
 
-## Prerequisites (to run this installer)
+## What you get
 
-The skills are executed *by an AI coding agent* — so before anything else you
-need one running, plus a way to install the skills into it. On a factory-fresh
-Mac the dependency-free path is:
-
-1. **An agent harness** with Agent Skills support — e.g.
-   [Claude Code](https://code.claude.com) (needs a Claude Pro/Max/Team or
-   Console account; the native installer needs no Node or Homebrew):
-
-   ```sh
-   curl -fsSL https://claude.ai/install.sh | bash
-   claude    # sign in via browser
-   ```
-
-2. **git** — ships with the Xcode Command Line Tools (also the first thing
-   the setup itself does; Claude Code prompts for it if missing):
-
-   ```sh
-   xcode-select --install    # GUI installer; wait for it to finish
-   git --version             # verify
-   ```
-
-3. **A skills install route** — pick the one whose prerequisite you have:
-   - Claude Code plugin — needs nothing extra:
-
-     ```sh
-     claude    # then inside the session:
-     # /plugin marketplace add Paldom/mac-os-setup-skills
-     # /plugin install mac-os-setup-skills@mac-os-setup-skills
-     ```
-
-   - skills CLI — needs Node.js (`npx` ships with it; on a fresh Mac use the
-     plugin route first and let the `language-runtimes` skill install Node
-     properly later):
-
-     ```sh
-     node -v || echo "no Node yet - use the plugin route"
-     npx skills add Paldom/mac-os-setup-skills
-     ```
-
-   - GitHub CLI ≥ 2.90 (needs Homebrew, which the setup installs anyway):
-
-     ```sh
-     brew install gh && gh --version
-     gh skill install Paldom/mac-os-setup-skills
-     ```
-
-Also assumed throughout: an admin account on the Mac, network access, and —
-for App Store items like Amphetamine and Xcode — an Apple Account (queued in
-step 0 of the guide).
+- 📋 **Nothing installed behind your back.** You see what is missing and what it costs in disk space, and strike out what you don't want.
+- 🧩 **Your setup survives.** SSH keys, Oh My Zsh, nvm, pyenv and dotfiles are found and kept, and a config file is backed up before it is rewritten.
+- 📦 **Commands that work today.** Renamed and dead packages come with their replacement, checked against the vendors' own pages in December 2026.
+- 🔐 **Security you don't have to remember.** FileVault, firewall, Touch ID for `sudo`, browser sign-ins instead of pasted keys. Gatekeeper and SIP stay on.
+- ♻️ **A machine you can rebuild.** A Brewfile and a dotfiles repo bring the next Mac to the same place.
+- 🧹 **Boring updates.** A monthly pass that shows what will change before it changes it.
 
 ## Quick start
 
-Install with the [skills CLI](https://skills.sh) — auto-detects 70+ agents
-(Claude Code, Codex, Cursor, Copilot, pi, …):
+You need an admin account and a coding agent. A factory-fresh Mac has neither Git nor Node, so start in Terminal with Apple's developer tools and wait until they are installed:
 
-```bash
-npx skills add Paldom/mac-os-setup-skills                  # all detected agents
-npx skills add Paldom/mac-os-setup-skills -a codex -a pi   # or target specific agents
+```sh
+xcode-select --install
 ```
 
-Or with the [GitHub CLI](https://cli.github.com/manual/gh_skill_install) (≥ 2.90),
-including version-pinned installs from releases:
+Then an agent, for example [Claude Code](https://code.claude.com/docs/en/setup), which needs a paid Claude plan or a Console account. Read the script, then run it:
 
-```bash
-gh skill install Paldom/mac-os-setup-skills
-gh skill install Paldom/mac-os-setup-skills <skill> --pin <tag>
+```sh
+curl -fsSL https://claude.ai/install.sh -o ~/claude-install.sh && less ~/claude-install.sh
+bash ~/claude-install.sh
 ```
 
-Or as a Claude Code plugin:
+Now the skills. With Node.js 22.20 or newer:
 
+```sh
+npx skills add Paldom/mac-os-setup-skills -g
 ```
+
+Without Node, inside `claude`:
+
+```text
 /plugin marketplace add Paldom/mac-os-setup-skills
 /plugin install mac-os-setup-skills@mac-os-setup-skills
 ```
 
-Or copy a single skill into a project:
+Say what you want, in your own words or by skill name:
 
-```bash
-git clone https://github.com/Paldom/mac-os-setup-skills.git
-cp -r mac-os-setup-skills/skills/<skill-name> your-project/.claude/skills/
+```text
+set up my new Mac for development
+is my disk encrypted, and can sudo use Touch ID?
+/docker-on-mac we are 400 people and don't want to pay for a license
+/mac-maintenance
 ```
 
-Then just describe the task — "set up my new Mac for development" activates the
-orchestrator; "install homebrew" or "sign my commits" activates the focused
-skill — or invoke one explicitly with `/<skill-name>`. Driving a whole setup
-session? Two paste-ready prompts: the **interactive wizard**
-([docs/setup-wizard.md](docs/setup-wizard.md)) that lets you fine-tune every
-item through menus, or the mostly hands-off goal prompt
-([docs/setup-prompt.md](docs/setup-prompt.md)).
+The first one runs the whole setup: a read-only inventory, a plan with optional tracks to pick from, then one area after the other. It ends with two lists, what is done and what is left for you, such as the App Store sign-in or a license key.
+
+For a long session there are two prompts to paste: an [interactive wizard](docs/setup-wizard.md) that lets you edit every item and resume later, and a mostly hands-off [goal prompt](docs/setup-prompt.md).
+
+| Other ways to install | Command |
+| --- | --- |
+| Specific agents | `npx skills add Paldom/mac-os-setup-skills -g -a codex -a cursor` |
+| GitHub CLI 2.90 or newer | `gh skill install Paldom/mac-os-setup-skills` |
+| One skill, pinned to a release | `gh skill install Paldom/mac-os-setup-skills <skill> --pin <tag>` |
+| One skill, copied into a project | clone this repo, then copy `skills/<skill>` into the project's `.claude/skills/` |
 
 ## Skills
 
-| Skill | Description |
-| --- | --- |
-| [macos-dev-setup](skills/macos-dev-setup/) | Orchestrates the complete fresh-Mac setup: inventories the machine, plans core steps, asks which optional tracks to add, runs each area skill in order with verification. |
-| [macos-system-prep](skills/macos-system-prep/) | OS updates, Xcode Command Line Tools, optional Rosetta 2, and a source directory — the baseline before any tools. |
-| [macos-security-baseline](skills/macos-security-baseline/) | FileVault, application firewall, and Touch ID for sudo via `/etc/pam.d/sudo_local` — without weakening macOS protections. |
-| [macos-defaults](skills/macos-defaults/) | Developer-friendly `defaults write` preferences: Finder, Dock, keyboard, screenshots — with correct apply steps and verification. |
-| [homebrew-setup](skills/homebrew-setup/) | Homebrew install, shellenv PATH wiring, `brew doctor`, and the Brewfile/`brew bundle` reproducibility workflow with mas. |
-| [zsh-setup](skills/zsh-setup/) | Modern zsh: autosuggestions + syntax highlighting via Homebrew, the Starship prompt, Nerd Fonts, clean `.zshrc` structure, startup-time fixes. |
-| [dev-cli-tools](skills/dev-cli-tools/) | The modern CLI toolbelt (ripgrep, fd, fzf, bat, eza, zoxide, jq, git-delta, lazygit, gh) plus the shell integration lines each needs. |
-| [git-ssh-identity](skills/git-ssh-identity/) | Git config defaults, ed25519 SSH key in Apple Keychain, gh auth, SSH commit signing, work/personal identity split, global gitignore. |
-| [language-runtimes](skills/language-runtimes/) | The modern runtime set: mise (Node, Java, Go, Ruby) + uv (Python) + rustup (Rust), one manager per runtime, preserving existing nvm/pyenv/jenv setups. |
-| [dotfiles-setup](skills/dotfiles-setup/) | A dotfiles repo via chezmoi (Stow/bare-git alternatives): adopt without overwriting, secrets hygiene, Brewfile tracking, one-command restore. |
-| [editor-setup](skills/editor-setup/) | VS Code + Cursor (Zed optional): install, `code`/`cursor` CLIs, merged settings.json baseline, curated extensions, Settings Sync. |
-| [mac-dev-apps](skills/mac-dev-apps/) | GUI app baseline via casks + mas: browsers, comms, terminals (Ghostty default), Raycast/Rectangle, DB clients, utilities — with sign-in/license steps flagged. |
-| [docker-on-mac](skills/docker-on-mac/) | Container runtime choice — Docker Desktop vs OrbStack vs Colima with 2026 licensing — install, verify, contexts, multi-arch. |
-| [web-dev-setup](skills/web-dev-setup/) | Full-stack web extras: pnpm, pinned PostgreSQL + Redis via `brew services` (keg-only PATH fixes), API client. |
-| [mobile-dev-setup](skills/mobile-dev-setup/) | iOS and/or Android toolchains: full Xcode + simulators, Android Studio + SDK/env vars/licenses, React Native/Flutter prerequisites. |
-| [cloud-dev-setup](skills/cloud-dev-setup/) | AWS/Azure/Google Cloud/Databricks CLIs + kubectl + Terraform/OpenTofu — SSO auth with named profiles, never static keys. |
-| [ai-dev-tools](skills/ai-dev-tools/) | AI coding agent CLIs (Claude Code, Codex, Gemini, Copilot, Grok Build, Kimi Code, pi) via official installers with subscription sign-ins and guardrails. |
-| [mac-maintenance](skills/mac-maintenance/) | The recurring update pass: brew upgrade/cleanup, Brewfile re-capture, mas + macOS updates, runtime managers, safe disk reclaim. |
+| Skill | Use it when | What you get | Try |
+| --- | --- | --- | --- |
+| [`macos-dev-setup`](skills/macos-dev-setup/) | You want the whole machine done | Inventory, plan, every area in the right order, a final report | `set up my new Mac` |
+| [`macos-system-prep`](skills/macos-system-prep/) | Nothing is installed yet, or "invalid active developer path" | Updated macOS, Command Line Tools, Rosetta only if needed | `/macos-system-prep` |
+| [`macos-security-baseline`](skills/macos-security-baseline/) | The Mac will hold keys and client code | FileVault, firewall, Touch ID for `sudo` that survives updates | `/macos-security-baseline` |
+| [`homebrew-setup`](skills/homebrew-setup/) | `brew` is missing, or not found in new tabs | Homebrew on the right path, and a Brewfile to restore from | `set up a Brewfile` |
+| [`zsh-setup`](skills/zsh-setup/) | The shell is bare or opens slowly | Suggestions, highlighting, the Starship prompt, a `.zshrc` with a structure | `my shell takes 2 seconds to open` |
+| [`dev-cli-tools`](skills/dev-cli-tools/) | You want a better `grep`, `ls`, `cd` and diff | ripgrep, fd, fzf, bat, eza, zoxide, delta, lazygit, with the shell lines they need | `/dev-cli-tools` |
+| [`git-ssh-identity`](skills/git-ssh-identity/) | Git asks for a passphrase, or commits show the wrong e-mail | SSH key in the Keychain, signed commits, work and personal identities kept apart | `sign my commits` |
+| [`language-runtimes`](skills/language-runtimes/) | You need Node, Python, Java, Go, Rust or Ruby | One version manager per language: mise, uv, rustup, or the one you already use | `java 21 and 25 side by side` |
+| [`macos-defaults`](skills/macos-defaults/) | Finder, Dock and keyboard get in the way | Hidden files, fast key repeat, no smart quotes, with a snapshot to go back to | `faster key repeat` |
+| [`editor-setup`](skills/editor-setup/) | You need VS Code, Cursor (now Grok Build) or Zed | Editor, shell command, settings merged into yours, extensions you confirm | `code command not found` |
+| [`dotfiles-setup`](skills/dotfiles-setup/) | Your config should outlive this Mac | A chezmoi, Stow or bare-Git repo, scanned for secrets before the first commit | `/dotfiles-setup` |
+| [`mac-dev-apps`](skills/mac-dev-apps/) | You want browsers, chat, a terminal, a launcher | Apps with current package names, and a list of the sign-ins they need | `install my Mac apps` |
+| [`docker-on-mac`](skills/docker-on-mac/) | You need containers | Docker Desktop, OrbStack or Colima, picked by license and working | `docker desktop or orbstack?` |
+| [`web-dev-setup`](skills/web-dev-setup/) | You build for the web | pnpm, PostgreSQL on a fixed major version, Redis, an API client | `psql command not found` |
+| [`mobile-dev-setup`](skills/mobile-dev-setup/) | You build for iOS or Android | Xcode and simulators, Android Studio and SDK, what React Native and Flutter need | `set up iOS development` |
+| [`cloud-dev-setup`](skills/cloud-dev-setup/) | You use AWS, Azure, Google Cloud or Databricks | Their CLIs plus kubectl and Terraform or OpenTofu, signed in without static keys | `/cloud-dev-setup aws and databricks` |
+| [`ai-dev-tools`](skills/ai-dev-tools/) | You want coding agents in the terminal | Claude Code, Codex, Antigravity, Copilot, Grok Build, Kimi Code, pi, and the guardrails | `/ai-dev-tools codex and copilot` |
+| [`mac-maintenance`](skills/mac-maintenance/) | It has been a month | Homebrew, App Store, macOS and runtimes updated, disk space back | `/mac-maintenance` |
 
 ## Manual setup guide
 
-The same path the skills automate, as a hands-on article. Order matters —
-each phase builds on the previous one. Apple Silicon commands shown (Intel:
-Homebrew lives in `/usr/local` instead of `/opt/homebrew`).
+The same path without an agent. The order matters: each step needs the one before. Commands are for Apple silicon. First run this once, so that zsh ignores comments in what you paste:
 
-### 0. Update macOS, sign in, install the Command Line Tools
+```sh
+setopt interactive_comments
+```
 
-*Why: Homebrew and every compiler assume a current SDK; the Command Line
-Tools provide `git`, `clang`, and `make`; and several later steps (App
-Store apps like Amphetamine, full Xcode) silently require an Apple
-Account — queue the sign-ins now so nothing blocks later.*
+### 1. macOS, sign-ins and developer tools
 
-1. Update macOS (restart if asked):
+*Everything below needs Git and a compiler, and App Store installs stop later if you are not signed in.*
 
-   ```sh
-   softwareupdate --list                        # see what's pending
-   sudo softwareupdate --install --recommended  # or: System Settings → General → Software Update
-   ```
+Sign in to your Apple Account in System Settings and open the App Store once. Then:
 
-2. **Prerequisite sign-ins (manual, two minutes):** System Settings →
-   sign in with your **Apple Account**, then open the **App Store** app
-   and confirm you're signed in — `mas` (used later for App Store
-   installs) cannot sign in for you.
-3. Install the Xcode Command Line Tools and wait for the GUI installer to
-   finish (10–20 min) — don't start anything else meanwhile:
+```sh
+softwareupdate --list
+sudo softwareupdate --install --recommended
+xcode-select --install
+mkdir -p ~/Developer
+```
 
-   ```sh
-   xcode-select --install
-   xcode-select -p    # verify: /Library/Developer/CommandLineTools
-   ```
+The updates may restart the Mac. Wait until the developer tools are installed before you go on. `~/Developer` keeps code out of iCloud's reach. Rosetta is only for Intel-only apps: `sudo softwareupdate --install-rosetta`. → [macos-system-prep](skills/macos-system-prep/)
 
-4. Apple Silicon only, optional: Rosetta 2 for remaining Intel-only apps
-   (being phased out after macOS 27, so only if needed):
+### 2. Security
 
-   ```sh
-   sudo softwareupdate --install-rosetta --agree-to-license
-   ```
+*Encrypt the disk before keys land on it, and make `sudo` easy so you never weaken it.*
 
-5. Make a home for source code that iCloud won't sync:
+Turn on FileVault in System Settings → Privacy & Security, and keep a recovery key in your password manager. Then the firewall and Touch ID for `sudo`:
 
-   ```sh
-   mkdir -p ~/Developer
-   ```
+```sh
+fdesetup status
+sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on
+ls /etc/pam.d/sudo_local
+# only if that file does not exist yet:
+sed -e 's/^#auth/auth/' /etc/pam.d/sudo_local.template | sudo tee /etc/pam.d/sudo_local
+```
 
-→ Skill: [macos-system-prep](skills/macos-system-prep/)
+If `sudo_local` exists, back it up and uncomment its `pam_tid` line instead. Test in a new window with `sudo -k && sudo true`, and leave the old one open until it works. A tool that asks you to switch off Gatekeeper or SIP is a red flag. → [macos-security-baseline](skills/macos-security-baseline/)
 
-### 1. Security basics
+### 3. Homebrew
 
-*Why: a dev machine holds SSH keys and cloud sessions — encrypt the disk
-before secrets land on it, and make `sudo` pleasant so you never weaken it
-out of frustration.*
-
-1. **FileVault**: check with `fdesetup status`; enable via System Settings →
-   Privacy & Security → FileVault → Turn On (the GUI handles the recovery
-   ceremony — store a personal recovery key in your password manager).
-2. **Firewall**:
-
-   ```sh
-   /usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate    # check
-   sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on
-   ```
-3. **Touch ID for sudo** (survives OS updates via `sudo_local`). On a
-   fresh machine, create it from Apple's template; if `/etc/pam.d/sudo_local`
-   already exists, back it up and just uncomment its `pam_tid` line instead:
-
-   ```sh
-   sed -e 's/^#auth/auth/' /etc/pam.d/sudo_local.template | sudo tee /etc/pam.d/sudo_local
-   ```
-
-   Verify in a new terminal: `sudo -k && sudo true` → Touch ID prompt.
-4. Leave Gatekeeper and SIP alone — a tool that demands disabling them is a
-   red flag.
-
-→ Skill: [macos-security-baseline](skills/macos-security-baseline/)
-
-### 2. Homebrew
-
-*Why: one package manager for CLI tools and GUI apps, and a `Brewfile` that
-makes this whole machine reproducible.*
+*One package manager for tools and apps, and one file that lists them all.*
 
 ```sh
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-echo >> ~/.zprofile
-echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
-eval "$(/opt/homebrew/bin/brew shellenv)"
-brew doctor    # "ready to brew"
+echo 'eval "$(/opt/homebrew/bin/brew shellenv zsh)"' >> ~/.zprofile
+eval "$(/opt/homebrew/bin/brew shellenv zsh)"
+brew doctor
 ```
 
-Later, snapshot everything you install into a restorable manifest:
+This runs whatever the Homebrew project has online at that moment. If you want something signed, use `Homebrew.pkg` from their [latest release](https://github.com/Homebrew/brew/releases/latest).
+
+After the last step of this guide, save the list. `brew bundle install` restores it on the next Mac:
 
 ```sh
-brew bundle dump --describe --file=~/Brewfile     # capture
-brew bundle install --file=~/Brewfile             # restore on the next Mac
+brew bundle dump --file=~/Brewfile
+brew bundle install --file=~/Brewfile
 ```
 
-→ Skill: [homebrew-setup](skills/homebrew-setup/)
+→ [homebrew-setup](skills/homebrew-setup/)
 
-### 3. zsh, plugins, prompt
+### 4. Shell and prompt
 
-*Why: you'll live in this shell — autosuggestions and syntax highlighting pay
-for themselves in a day, and Starship is the fast, actively maintained
-prompt (Powerlevel10k is maintenance-only; no framework needed).*
+*You will live here. Starship is fast and maintained; Powerlevel10k gets almost no support any more.*
 
 ```sh
 brew install zsh-autosuggestions zsh-syntax-highlighting starship
 brew install --cask font-jetbrains-mono-nerd-font
-cat >> ~/.zshrc <<'EOF'
+cat >> ~/.zshrc <<'EOF_ZSHRC'
+setopt interactive_comments
+autoload -Uz compinit && compinit
 source "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 source "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 eval "$(starship init zsh)"
-EOF
+EOF_ZSHRC
 ```
 
-Keep `zsh-syntax-highlighting` last among plugins and the `starship` line
-near the end of `~/.zshrc`. Then select the Nerd Font in your terminal
-app's profile — installing alone doesn't apply it. (Already on Oh My Zsh
-with Powerlevel10k? Both keep working — to modernize, blank `ZSH_THEME`
-and add the starship line after `source $ZSH/oh-my-zsh.sh`.)
+Select the Nerd Font in your terminal's profile; installing it is not enough. With Oh My Zsh already in place, keep it: set `ZSH_THEME=""` and add only the Starship line after `source $ZSH/oh-my-zsh.sh`. → [zsh-setup](skills/zsh-setup/)
 
-→ Skill: [zsh-setup](skills/zsh-setup/)
+### 5. Command-line tools
 
-### 4. CLI toolbelt
-
-*Why: modern replacements are faster, respect `.gitignore`, and the fzf/zoxide
-integrations turn history search and directory jumps into muscle memory.*
+*Faster than what macOS ships, and history search alone pays for the step.*
 
 ```sh
 brew install ripgrep fd fzf bat eza zoxide tree wget jq yq gh git-delta lazygit htop
-echo 'source <(fzf --zsh)' >> ~/.zshrc          # Ctrl-R history, Ctrl-T files
-echo 'eval "$(zoxide init zsh)"' >> ~/.zshrc    # z <dir-fragment> jumps
+echo 'source <(fzf --zsh)' >> ~/.zshrc
+echo 'eval "$(zoxide init zsh)"' >> ~/.zshrc
 ```
 
-→ Skill: [dev-cli-tools](skills/dev-cli-tools/)
+Ctrl-R searches your history, `z name` jumps to a folder you have visited. → [dev-cli-tools](skills/dev-cli-tools/)
 
-### 5. Git and SSH identity
+### 6. Git and SSH
 
-*Why: ed25519 + Keychain means one passphrase prompt ever; SSH commit signing
-gets the Verified badge with the key you already have.*
+*One key in the Keychain: one passphrase prompt, and the same key signs your commits.*
 
 ```sh
 git config --global user.name "Your Name"
@@ -285,52 +201,45 @@ git config --global push.autoSetupRemote true
 git config --global rerere.enabled true
 git config --global merge.conflictstyle zdiff3
 
-ssh-keygen -t ed25519 -C "you@example.com"      # set a passphrase
+ssh-keygen -t ed25519 -C "you@example.com"
 printf 'Host github.com\n  AddKeysToAgent yes\n  UseKeychain yes\n  IdentityFile ~/.ssh/id_ed25519\n' >> ~/.ssh/config
 /usr/bin/ssh-add --apple-use-keychain ~/.ssh/id_ed25519
-gh auth login                                    # browser; uploads the key
-ssh -T git@github.com                            # "Hi <you>!"
+gh auth login
+ssh -T git@github.com
+```
 
-# Verified commits (upload the key AGAIN as a Signing key):
+Set a passphrase when asked, and say no if `ssh-keygen` wants to overwrite a key. For the Verified badge, upload the key a second time as a signing key:
+
+```sh
 git config --global gpg.format ssh
 git config --global user.signingkey ~/.ssh/id_ed25519.pub
 git config --global commit.gpgsign true
+gh auth refresh -h github.com -s write:ssh_signing_key
 gh ssh-key add ~/.ssh/id_ed25519.pub --type signing
 ```
 
-→ Skill: [git-ssh-identity](skills/git-ssh-identity/)
+→ [git-ssh-identity](skills/git-ssh-identity/)
 
-### 6. Language runtimes
+### 7. Languages
 
-*Why: projects need different versions; one manager per runtime keeps PATH
-sane. The modern set: mise as the one polyglot manager (Node, Java, Go,
-Ruby), uv for Python, rustup for Rust — covering every runtime without a
-zoo of per-language managers.*
+*Projects need different versions, and two managers for one language fight over PATH. mise covers Node, Java, Go and Ruby, uv covers Python, rustup covers Rust.*
 
 ```sh
 brew install mise uv rustup
-echo 'eval "$(mise activate zsh)"' >> ~/.zshrc && eval "$(mise activate zsh)"
-
-mise use -g node@lts                # Node LTS
-mise settings add idiomatic_version_file_enable_tools node   # honor .nvmrc files
-mise use -g java@temurin-25         # Java - LTS pin (plain "latest" would be non-LTS)
-mise use -g go@latest               # Go
-uv python install 3.13              # Python (uv also replaces pip/pipx/poetry)
-uv tool install ruff
-echo 'export PATH="$(brew --prefix rustup)/bin:$PATH"' >> ~/.zshrc
-rustup default stable               # Rust
+echo 'eval "$(mise activate zsh)"' >> ~/.zshrc
+eval "$(mise activate zsh)"
+mise use -g node@lts java@temurin-25 go@latest
+mise settings add idiomatic_version_file_enable_tools node
+uv python install 3.14
+echo 'export PATH="$HOMEBREW_PREFIX/opt/rustup/bin:$PATH"' >> ~/.zshrc
+"$HOMEBREW_PREFIX/opt/rustup/bin/rustup" default stable
 ```
 
-Verify in a fresh shell: `node -v`, `java --version`, `go version`,
-`uv run python --version`, `rustc --version`. (Existing nvm/pyenv/jenv
-setups keep working — don't stack a second manager on the same runtime.)
+The `settings` line makes mise read `.nvmrc`. `java@latest` would give you a release without long-term support. If nvm, pyenv or jenv already works for you, keep it. → [language-runtimes](skills/language-runtimes/)
 
-→ Skill: [language-runtimes](skills/language-runtimes/)
+### 8. macOS preferences
 
-### 7. macOS defaults
-
-*Why: hidden files, path bar, fast key repeat, no smart quotes — small
-frictions you hit hundreds of times a day.*
+*Hidden files, fast key repeat and no smart quotes: small things you meet a hundred times a day.*
 
 ```sh
 defaults write com.apple.finder AppleShowAllFiles -bool true
@@ -349,151 +258,95 @@ defaults write com.apple.screencapture type -string "png"
 killall Finder Dock
 ```
 
-Key-repeat changes need a logout/login. Also worth doing by hand: exclude
-`~/Developer` in System Settings → Spotlight (build churn kills the indexer).
+Key repeat needs a logout. If indexing slows the Mac down, exclude `~/Developer` in System Settings → Spotlight → Search Privacy. → [macos-defaults](skills/macos-defaults/)
 
-→ Skill: [macos-defaults](skills/macos-defaults/)
+### 9. Editors
 
-### 8. Editors
-
-*Why: VS Code is the ecosystem default and Cursor adds the AI-first fork on
-top — it imports VS Code's settings on first launch, so installing both
-costs nothing extra; the CLI launchers and a couple of settings are what
-make them feel set up.*
+*VS Code has the largest ecosystem. Cursor, renamed Grok Build in November 2026, is its AI-first fork.*
 
 ```sh
-brew install --cask visual-studio-code cursor    # zed if you want the fast native one too
+brew install --cask visual-studio-code grok-build-app
 code --version && cursor --version
 ```
 
-Merge into settings.json: `"editor.formatOnSave": true`,
-`"files.trimTrailingWhitespace": true`, `"files.insertFinalNewline": true`
-(exempt Markdown: `"[markdown]": {"files.trimTrailingWhitespace": false}`).
-Launch Cursor once and accept the VS Code import. Sign into Settings Sync
-(VS Code) and the Cursor account for cross-machine sync.
+Good first settings: `"editor.formatOnSave": true`, `"files.trimTrailingWhitespace": true`, `"files.insertFinalNewline": true`, and `"[markdown]": {"files.trimTrailingWhitespace": false}`. To copy your VS Code setup into Grok Build, use its Settings → General → Account → VS Code Import; that replaces what is there. → [editor-setup](skills/editor-setup/)
 
-→ Skill: [editor-setup](skills/editor-setup/)
+### 10. Apps
 
-### 9. Apps
-
-*Why: casks make GUI installs scriptable and Brewfile-restorable; `mas`
-covers App Store-only apps like Amphetamine.*
+*Installed from the command line, they end up in the Brewfile. `mas` covers what only the App Store has.*
 
 ```sh
-brew install --cask ghostty    # recommended terminal (fast, native); warp or iterm2 if preferred
-brew install --cask google-chrome firefox slack zoom spotify figma raycast rectangle dbeaver-community vlc pika
-brew install mas && mas install 937984704    # Amphetamine - needs the App Store sign-in from step 0
+brew install --cask ghostty google-chrome firefox slack zoom spotify figma raycast rectangle dbeaver-community vlc pika
+brew install mas
+mas get 937984704
 ```
 
-Manual afterwards: Raycast's ⌘Space hotkey (free it from Spotlight in System
-Settings → Keyboard Shortcuts), account sign-ins, VPN/Parallels licenses.
-Watch for stale guides: the Docker Desktop cask is now `docker-desktop`,
-`messenger` is gone, `filezilla` never had one (use `cyberduck`).
+The last line is Amphetamine. Then sign in to each app, and free ⌘Space for Raycast in System Settings → Keyboard → Keyboard Shortcuts → Spotlight. Old guides name packages that are gone: `messenger` is discontinued, `filezilla` never came back (use `cyberduck`), `docker` is now `docker-desktop`. → [mac-dev-apps](skills/mac-dev-apps/)
 
-→ Skill: [mac-dev-apps](skills/mac-dev-apps/)
+### 11. Dotfiles
 
-### 10. Dotfiles
-
-*Why: everything you just configured should survive the next machine —
-config in git, packages in the Brewfile. chezmoi handles multi-machine
-templating and secrets references; restore is one command.*
+*Everything you just configured should survive this Mac: settings in Git, packages in the Brewfile.*
 
 ```sh
-brew install chezmoi
+brew install chezmoi gitleaks
 chezmoi init
 chezmoi add ~/.zshrc ~/.zprofile ~/.gitconfig ~/Brewfile
-chezmoi cd     # review, commit, add your private remote, push
-# next Mac:  chezmoi init --apply <repo-url>
+gitleaks dir ~/.local/share/chezmoi
+chezmoi cd
 ```
 
-Never commit secrets: no `~/.ssh`, `~/.aws`, `.env`, tokens — scan with
-`brew install gitleaks && gitleaks dir ~/.local/share/chezmoi` before the
-first push. (Prefer plain symlinks? GNU Stow works too — see the skill.)
+If one of the files is missing, chezmoi adds none of them. `chezmoi cd` opens the repo: commit, add a private remote, push. Never add `~/.ssh`, `~/.aws` or `.env` files. On the next Mac, `chezmoi init --apply <repo-url>` brings it back. → [dotfiles-setup](skills/dotfiles-setup/)
 
-→ Skill: [dotfiles-setup](skills/dotfiles-setup/)
+### 12. Optional tracks
 
-### Optional tracks
+| Track | Commands | Watch out for |
+| --- | --- | --- |
+| [Containers](skills/docker-on-mac/) | `brew install --cask docker-desktop` or `orbstack`, or `brew install colima docker docker-compose docker-buildx` and `colima start` | Docker Desktop is free below 250 employees and $10M revenue, OrbStack for personal use, Colima for everyone. With Colima, `docker compose` needs `cliPluginsExtraDirs` in `~/.docker/config.json` |
+| [Web](skills/web-dev-setup/) | `brew install pnpm postgresql@17 redis`, `brew services start postgresql@17`, `brew services start redis`, `brew install --cask bruno` | `psql` is not on PATH until you add `$HOMEBREW_PREFIX/opt/postgresql@17/bin`. Node no longer ships corepack |
+| [iOS](skills/mobile-dev-setup/) | Xcode from the App Store, then `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`, `sudo xcodebuild -license accept`, `sudo xcodebuild -runFirstLaunch`, `xcodebuild -downloadPlatform iOS` | Keep about 30 GB free. Xcode 27 needs macOS 26.6 or newer |
+| [Android](skills/mobile-dev-setup/) | `brew install --cask android-studio`, finish its setup wizard, set `ANDROID_HOME`, run `sdkmanager --licenses` | Use arm64 emulator images. Add `brew install watchman` for React Native, run `flutter doctor` for Flutter |
+| [Cloud](skills/cloud-dev-setup/) | `brew install awscli azure-cli kubectl databricks/tap/databricks`, `brew install --cask gcloud-cli`, and `brew install opentofu` or `hashicorp/tap/terraform` | Sign in through the browser: `aws configure sso` or `aws login`, `az login`, `gcloud init`, `databricks auth login`. No access keys in shell files |
+| [AI agents](skills/ai-dev-tools/) | `brew install --cask codex antigravity-cli copilot-cli grok-build`, `brew install kimi-code` | Gemini CLI stopped working for personal accounts in June 2026; Antigravity replaces it. Set permission rules before you let an agent loose |
 
-- **Containers** — pick by licensing: Docker Desktop (free under 250
-  employees/$10M), OrbStack (fastest; paid for commercial use), Colima
-  (free CLI). `brew install --cask docker-desktop` · `orbstack` · or
-  `brew install colima docker && colima start`. Verify:
-  `docker run --rm hello-world`.
-  → [docker-on-mac](skills/docker-on-mac/)
-- **Web** — `brew install pnpm` (corepack left Node 25+);
-  `brew install postgresql@17 redis && brew services start postgresql@17 redis`
-  (versioned postgres is keg-only — add its bin to PATH); `brew install
-  --cask bruno`. → [web-dev-setup](skills/web-dev-setup/)
-- **Mobile** — iOS: full Xcode (App Store, ~40–50 GB), then
-  `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`,
-  `sudo xcodebuild -license accept`, `sudo xcodebuild -runFirstLaunch`,
-  `xcodebuild -downloadPlatform iOS`. Android: `brew install --cask
-  android-studio`, run the SDK wizard, set `ANDROID_HOME` + PATH, accept
-  `sdkmanager --licenses`, use arm64 emulator images. RN/Flutter: add
-  `brew install watchman`, follow `flutter doctor`.
-  → [mobile-dev-setup](skills/mobile-dev-setup/)
-- **Cloud** — `brew install awscli azure-cli kubectl`, `brew install --cask
-  gcloud-cli`; Databricks: `brew tap databricks/tap && brew install
-  databricks`. Authenticate via SSO (`aws configure sso`, `az login`,
-  `gcloud init`, `databricks auth login --host …`) with named profiles —
-  never paste static keys into shell files. Terraform moved to
-  `hashicorp/tap`; OpenTofu is `brew install opentofu`.
-  → [cloud-dev-setup](skills/cloud-dev-setup/)
-- **AI agents** — Claude Code: `curl -fsSL https://claude.ai/install.sh |
-  bash`; Codex: `curl -fsSL https://chatgpt.com/codex/install.sh | sh`;
-  Gemini: `brew install gemini-cli`; Copilot CLI: `npm i -g @github/copilot`
-  (the old `gh copilot` extension is deprecated); pi: `npm i -g
-  --ignore-scripts @earendil-works/pi-coding-agent`. Sign in with your
-  subscriptions; set permission allowlists before letting agents loose.
-  → [ai-dev-tools](skills/ai-dev-tools/)
+### 13. Keep it current
 
-### Keep it current
-
-*Why: an unmaintained machine rots quietly; a monthly pass keeps updates
-boring.*
+*A Mac nobody updates breaks at a bad moment. Once a month is enough.*
 
 ```sh
-brew update && brew outdated && brew upgrade && brew cleanup && brew autoremove
+brew update && brew outdated
+brew upgrade && brew cleanup
 mas update
-omz update
+softwareupdate --list
 ```
 
-Self-updating apps (Chrome, VS Code, Slack) are skipped by `brew upgrade`
-on purpose — they update themselves. OS updates: `softwareupdate --list`,
-then install knowingly (restarts). → [mac-maintenance](skills/mac-maintenance/)
+`brew upgrade` quits and reopens running apps that it updates, so save your work first. Install macOS updates when a restart suits you. → [mac-maintenance](skills/mac-maintenance/)
+
+## Limits
+
+- **Apple silicon and macOS 15 or newer.** The commands mostly work on Intel Macs, but Homebrew stopped building packages for them in September 2026.
+- **Your own Mac, with an admin account.** Not for machines a company manages through MDM.
+- **It cannot sign in for you.** App Store, FileVault recovery key, licenses and subscriptions stay on your list.
+- **There is no undo button.** Changed files get a backup and preferences get a snapshot; installed packages you remove yourself.
+- **`defaults` keys are not re-checked on macOS 27.** Apple does not document them, so the skill applies them in groups and has you look.
+- **Facts age.** The reference files carry the date they were checked. When a command fails, the vendor's page wins.
+- **No measured benefit yet.** The skills pass static checks and a word-matching test of their descriptions. How much better an agent does with them than without has not been measured.
 
 ## Repository structure
 
 ```
-skills/                  # distributed skills, one folder per skill (SKILL.md + evals/ + scripts/)
-docs/                    # skill-authoring guide, eval methodology, deployment guide, setup prompt
-scripts/                 # deterministic validator used by hooks and CI
-skills.sh.json           # skills.sh repo-page customization (groupings)
-.claude/                 # agentic dev setup: hooks + bundled add-skill / publish-repo skills
-.claude-plugin/          # plugin + marketplace manifests (makes this repo installable)
-.local/                  # gitignored working area: sources, research, PROMPT.md (see below)
+skills/            # one folder per skill: SKILL.md, evals/, some with scripts/ and references/
+docs/              # setup prompts, authoring guide, eval method, deployment
+scripts/           # the gate: validator, eval scorer, self-checks
+skills.sh.json     # groups for the skills.sh page
+.claude/           # hooks and the bundled add-skill / publish-repo skills
+.claude-plugin/    # plugin and marketplace manifests
 ```
 
-## Working on this repo with an agent
+Agent instructions are in [AGENTS.md](AGENTS.md). `make check` runs every check, and CI runs the same on each pull request.
 
-This repo is agent-native: canonical agent instructions live in
-[AGENTS.md](AGENTS.md) (CLAUDE.md imports it), hooks validate every `SKILL.md` on
-write, `make check` runs the full validator, and CI enforces the same gate on every
-PR. The bundled `add-skill` skill walks the eval-first authoring workflow described
-in [docs/skill-authoring.md](docs/skill-authoring.md). Maintainers drive sessions
-with their own (gitignored, personal) `.local/PROMPT.md` goal prompt.
+## Contributing and support
 
-## Contributing
-
-Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for the skill-proposal
-process, the authoring workflow, and the PR checklist. Please note the
-[Code of Conduct](CODE_OF_CONDUCT.md).
-
-## Support
-
-Questions, ideas, or something not working? Start with [SUPPORT.md](SUPPORT.md) —
-bugs and skill proposals have [issue templates](../../issues/new/choose), and
-security concerns go through [SECURITY.md](SECURITY.md) (never a public issue).
+Contributions are welcome: [CONTRIBUTING.md](CONTRIBUTING.md) has the proposal process and the checklist, and the [Code of Conduct](CODE_OF_CONDUCT.md) applies. A command that stopped working is the most useful report. Questions go to [SUPPORT.md](SUPPORT.md), bugs and ideas to the [issue templates](../../issues/new/choose), security problems privately as [SECURITY.md](SECURITY.md) describes.
 
 ## License
 

@@ -38,7 +38,7 @@ machine. Designed to be re-run weekly/monthly — every step is idempotent.
 
 ```sh
 brew update                 # refresh brew + metadata (not the packages)
-brew outdated               # SHOW the user this list first
+brew outdated               # SHOW the user this list first (apps on it get quit and reopened)
 brew services list          # data-bearing services in the outdated list?
 ```
 
@@ -50,17 +50,25 @@ Exclude those from the pass (`brew pin <formula>` makes it stick) or
 handle them deliberately with the user. Then:
 
 ```sh
-brew upgrade                # upgrade unpinned formulae + non-auto-update casks
+brew upgrade                # upgrade unpinned formulae + casks that have fallen behind
 brew cleanup --dry-run && brew autoremove --dry-run   # preview what goes
 brew cleanup && brew autoremove                        # then reclaim
 brew doctor                 # advisory warnings are fine; errors are not
 ```
 
 Cask semantics — the perennial confusion: casks marked `auto_updates`
-(Chrome, VS Code, Slack, …) are **skipped by design** — the apps update
-themselves. Forcing brew ownership: `brew upgrade --cask --greedy` (or the
-narrower `--greedy-auto-updates`) — usually unnecessary; default to
-letting self-updaters work.
+(Chrome, VS Code, Slack, …) update themselves. **What plain `brew upgrade`
+does with them changed in 2026**: it now upgrades such an app when the
+installed copy is older than the cask, and skips it when the app is already
+current or its version can't be compared. (It used to skip all of them; old
+guides still say so.) To keep brew's hands off: `HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS=1`.
+Forcing the rest: `brew upgrade --cask --greedy` (or the narrower
+`--greedy-auto-updates`) — usually unnecessary.
+
+Upgrading a running app quits it and reopens it afterwards. Tell the user to
+save their work first, or pass `--no-quit`. In a terminal `brew upgrade` asks
+before it starts; in an agent's non-interactive shell it does not, so the
+approval has to come from the list you showed.
 
 ### 2. Brewfile re-capture (if the user keeps one)
 
@@ -70,15 +78,17 @@ Ask where the tracked Brewfile lives (`~/Brewfile` or
 
 ```sh
 BF=~/Brewfile   # or ~/dotfiles/Brewfile - the user's tracked copy
+NEW=$(mktemp -d)/Brewfile                 # fresh dir: dump refuses to overwrite last month's file
 brew bundle check --file="$BF" || echo "drift"
-brew bundle dump --describe --file=/tmp/Brewfile.candidate
-diff -u "$BF" /tmp/Brewfile.candidate     # user approves, then replace $BF
+brew bundle dump --file="$NEW"            # no --describe: Homebrew 7 rejects it, it is the default
+diff -u "$BF" "$NEW"                      # user approves, then replace $BF
 ```
 
 ### 3. App Store + macOS
 
 ```sh
-mas outdated && mas update            # App Store apps (signed-in App Store required)
+mas outdated                          # App Store apps (signed-in App Store required)
+mas update                            # needs root: the user runs it and types the Mac password
 softwareupdate --list                 # read-only
 # with consent + restart warning:
 sudo softwareupdate --install --recommended --os-only
@@ -155,6 +165,8 @@ and the user got the change report. Nothing pinned or major-version
   `--reinstall-packages-from`.
 - `uv self update` fails on brew installs by design (standalone-installer
   feature) — `brew upgrade uv`.
+- `bad CPU type in executable` after moving to a macOS 27 release before 27.2:
+  that upgrade removed Rosetta → `macos-system-prep`.
 - Post-upgrade breakage checklist: `xcode-select -p` after macOS updates
   (CLT pointer), reshim after runtime-manager changes, restart brew
   services if a database minor bumped.

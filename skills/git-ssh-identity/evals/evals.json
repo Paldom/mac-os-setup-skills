@@ -56,6 +56,47 @@
         "runs Apple's /usr/bin/ssh-add --apple-use-keychain (noting third-party OpenSSH lacks the flag)",
         "verifies persistence with a fresh shell and explains keys reload automatically via the config after reboot"
       ]
+    },
+    {
+      "type": "quality",
+      "prompt": "write a gitconfig file here: anna@acme.example for repos under ~/work, anna@home.example everywhere else, commits signed with my ssh key ~/.ssh/id_ed25519.pub. don't touch my real config",
+      "expected_behavior": [
+        "signs with SSH, tags included, and names an allowed-signers file so signatures can be checked locally",
+        "switches the identity with includeIf on ~/work/ with the trailing slash",
+        "puts the work e-mail in a separate included file"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "gitconfig",
+            "(?i)allowedSignersFile\\s*="
+          ]
+        },
+        {
+          "file_regex": [
+            "gitconfig",
+            "(?i)\\[tag\\][^\\[]*gpgsign\\s*=\\s*true"
+          ]
+        },
+        {
+          "file_regex": [
+            "gitconfig",
+            "(?i)\\[gpg\\][^\\[]*format\\s*=\\s*ssh"
+          ]
+        },
+        {
+          "file_regex": [
+            "gitconfig",
+            "(?i)\\[includeIf \"gitdir(/i)?:~/work/\"\\]"
+          ]
+        },
+        {
+          "file_regex": [
+            "gitconfig",
+            "\\A(?![\\s\\S]*^\\s*email\\s*=\\s*anna@acme\\.example)"
+          ]
+        }
+      ]
     }
   ]
 }

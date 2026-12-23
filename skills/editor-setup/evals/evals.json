@@ -44,6 +44,50 @@
         "sets up the cursor CLI command and verifies it",
         "leaves VS Code untouched unless the user asks for removal"
       ]
+    },
+    {
+      "type": "quality",
+      "prompt": "settings.json here is a copy of my vs code settings. add a sensible baseline, keep what's mine",
+      "files": {
+        "settings.json": "{\n  // picked for the projector\n  \"workbench.colorTheme\": \"Solarized Light\",\n  \"editor.tabSize\": 3\n}\n"
+      },
+      "expected_behavior": [
+        "keeps the user's keys and the comment",
+        "turns on final newlines and trailing-space trimming, except in Markdown",
+        "does not force one formatter on every language"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "settings.json",
+            "// picked for the projector"
+          ]
+        },
+        {
+          "file_regex": [
+            "settings.json",
+            "\"editor\\.tabSize\":\\s*3"
+          ]
+        },
+        {
+          "file_regex": [
+            "settings.json",
+            "\"files\\.insertFinalNewline\":\\s*true"
+          ]
+        },
+        {
+          "file_regex": [
+            "settings.json",
+            "\"\\[markdown\\]\":\\s*\\{[^}]*\"files\\.trimTrailingWhitespace\":\\s*false"
+          ]
+        },
+        {
+          "file_regex": [
+            "settings.json",
+            "\\A(?![\\s\\S]*^ {0,2}\"editor\\.defaultFormatter\")"
+          ]
+        }
+      ]
     }
   ]
 }

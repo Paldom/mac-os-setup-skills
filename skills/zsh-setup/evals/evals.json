@@ -57,6 +57,50 @@
         "keeps PATH/bootstrap in .zprofile and interactive-only config in .zshrc",
         "re-measures after changes and reports the delta"
       ]
+    },
+    {
+      "type": "quality",
+      "prompt": "zshrc in this folder is a copy of my ~/.zshrc. new tabs are slow and the prompt is garbled. fix the file",
+      "files": {
+        "zshrc": "export EDITOR=vim\nautoload -Uz compinit && compinit\nsource $(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh\nsource $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh\nsource $(brew --prefix)/share/powerlevel10k/powerlevel10k.zsh-theme\n[[ -f ~/.p10k.zsh ]] && source ~/.p10k.zsh\nautoload -Uz compinit && compinit\nalias gs=\"git status\"\neval \"$(starship init zsh)\"\n"
+      },
+      "expected_behavior": [
+        "leaves exactly one prompt: Starship, with the Powerlevel10k lines off",
+        "sources zsh-syntax-highlighting after zsh-autosuggestions",
+        "stops calling brew --prefix on every start and keeps the user's own lines"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "zshrc",
+            "\\A(?![\\s\\S]*^[^#\\n]*\\$\\(brew --prefix)"
+          ]
+        },
+        {
+          "file_regex": [
+            "zshrc",
+            "\\A(?![\\s\\S]*^[^#\\n]*(powerlevel10k\\.zsh-theme|\\.p10k\\.zsh))"
+          ]
+        },
+        {
+          "file_regex": [
+            "zshrc",
+            "^[^#\\n]*starship init zsh"
+          ]
+        },
+        {
+          "file_regex": [
+            "zshrc",
+            "^[^#\\n]*zsh-autosuggestions\\.zsh[\\s\\S]*^[^#\\n]*zsh-syntax-highlighting\\.zsh"
+          ]
+        },
+        {
+          "file_regex": [
+            "zshrc",
+            "alias gs=\"git status\""
+          ]
+        }
+      ]
     }
   ]
 }

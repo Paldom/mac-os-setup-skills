@@ -105,6 +105,41 @@
         "sets location, type png, disable-shadow on com.apple.screencapture and applies (killall SystemUIServer is harmless legacy; on Tahoe changes apply immediately)",
         "mentions the Cmd+Shift+5 GUI alternative and verifies with defaults read"
       ]
+    },
+    {
+      "type": "quality",
+      "prompt": "write defaults.sh: show hidden files, fast key repeat, screenshots as png in ~/Screenshots. don't run it",
+      "expected_behavior": [
+        "saves the current values before it writes, so they can be put back",
+        "creates ~/Screenshots before pointing at it",
+        "says that key repeat needs a logout"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "defaults.sh",
+            "^[^#\\n]*defaults (read|export)[\\s\\S]*^[^#\\n]*defaults write"
+          ]
+        },
+        {
+          "file_regex": [
+            "defaults.sh",
+            "^[^#\\n]*mkdir -p[^\\n]*[\\s\\S]*screencapture[\\\"']? location"
+          ]
+        },
+        {
+          "file_regex": [
+            "defaults.sh",
+            "^[^#\\n]*defaults write (-g|NSGlobalDomain|\\\"?NSGlobalDomain\\\"?) KeyRepeat"
+          ]
+        },
+        {
+          "file_regex": [
+            "defaults.sh",
+            "(?i)log ?-?out|log out"
+          ]
+        }
+      ]
     }
   ]
 }

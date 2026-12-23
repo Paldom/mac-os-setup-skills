@@ -44,8 +44,13 @@ domain, dead key, missing apply step).
    restores factory behavior, not the user's previous values):
 
 ```sh
-for k in "com.apple.finder AppleShowAllFiles" "com.apple.dock autohide" "NSGlobalDomain KeyRepeat"; do
-  echo "$k = $(defaults read $k 2>&1)"; done > ~/defaults-before-$(date +%Y%m%d%H%M%S).txt
+while read -r domain key; do   # two variables: zsh does not split "domain key" held in one
+  echo "$domain $key = $(defaults read "$domain" "$key" 2>/dev/null || echo '(not set)')"
+done > ~/defaults-before-$(date +%Y%m%d%H%M%S).txt <<'KEYS'
+com.apple.finder AppleShowAllFiles
+com.apple.dock autohide
+NSGlobalDomain KeyRepeat
+KEYS
 defaults export com.apple.dock ~/dock-backup-$(date +%Y%m%d%H%M%S).plist   # before ANY Dock change, esp. clearing pins
 ```
 
@@ -140,7 +145,8 @@ group) vs app relaunch (panels) vs already live (Finder/Dock/screenshots).
 Done means: each requested group applied, apply-steps run, the per-group
 spot-check matches, the before-snapshot file exists, and the user knows
 what needs a logout. Rollback on request: restore values from the
-snapshot (`defaults write` them back), or `defaults import com.apple.dock
+snapshot (`defaults write` them back; `defaults delete` the ones it lists as
+`(not set)`), or `defaults import com.apple.dock
 <backup.plist> && killall Dock` for the Dock.
 
 ## Gotchas

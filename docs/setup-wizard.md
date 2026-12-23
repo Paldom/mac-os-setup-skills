@@ -10,7 +10,7 @@ Prefer this over [setup-prompt.md](setup-prompt.md) when you want to
 fine-tune interactively; use setup-prompt.md for a mostly hands-off
 `/goal` run.
 
-**Prerequisites:** the [README's prerequisites](../README.md#prerequisites-to-run-this-installer)
+**Prerequisites:** the [README's quick start](../README.md#quick-start)
 — a harness (Claude Code), git, and these skills installed. Start the
 harness in the mood for questions: `claude` (plan mode for the planning
 phases is a good fit).
@@ -50,14 +50,16 @@ FileVault/Touch-ID-sudo state, App Store sign-in. Print a compact machine card; 
 
 PHASE 1 - PROFILE (one question, then subtracks)
 1) Core only - prep, security, homebrew, zsh+Starship, CLI toolbelt, git/SSH, runtimes
-   (mise+uv+rustup: Node, Python, Java, Go), defaults, VS Code+Cursor, dotfiles (chezmoi)
+   (mise+uv+rustup: Node, Python, Java, Go), defaults, VS Code+Cursor (now named Grok Build),
+   dotfiles (chezmoi)
 2) Web - Core + pnpm, Postgres+Redis, API client, docker runtime
 3) Web + AI* - Web + AI agent CLIs
-4) Mobile - Core + Xcode and/or Android (disk gate ~40-60 GB)
+4) Mobile - Core + Xcode and/or Android (disk gate: ~30 GB free for iOS, ~20 GB for Android)
 5) Full - everything  6) Custom - start from Core, pick tracks
 Then only the subtrack questions the profile needs: mobile iOS/Android/both; cloud providers;
-which AI CLIs; container runtime by licensing (OrbStack default, Colima free, Docker Desktop
-if org-mandated). Profiles are proposals - everything is editable next.
+which AI CLIs; container runtime by licensing (ask personal or commercial first: OrbStack needs
+a paid plan for commercial use, Colima is free for all, Docker Desktop if org-mandated).
+Profiles are proposals - everything is editable next.
 
 PHASE 2 - MANIFEST (the one approval)
 One checklist grouped by area: [x]/[ ] item - ~disk - ~time - note ("skip: installed",

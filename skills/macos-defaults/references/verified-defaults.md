@@ -6,6 +6,10 @@ where they exist) in August 2026. Everything except the network-.DS_Store key
 is an **undocumented implementation detail** — after each macOS major
 upgrade, spot-check with `defaults read` before re-applying.
 
+**macOS 27 Golden Gate:** the keys have not been re-checked there. Apply one
+group, look at the result, then go on; reading a key back only proves that it
+was written, not that macOS still honours it.
+
 **Contents:** [Finder](#finder) · [Dock](#dock) · [Keyboard](#keyboard) ·
 [Screenshots](#screenshots) · [Panels](#panels) · [.DS_Store](#ds_store) ·
 [Trackpad](#trackpad-gui-preferred) · [Hot corners](#hot-corners) ·

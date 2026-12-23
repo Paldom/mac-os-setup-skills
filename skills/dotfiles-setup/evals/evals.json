@@ -21,7 +21,7 @@
       "type": "quality",
       "prompt": "Put my existing config (.zshrc, .gitconfig, starship.toml) under version control properly.",
       "expected_behavior": [
-        "asks or decides between stow/chezmoi/bare-git with a one-line tradeoff and picks one (stow default for single-machine simplicity)",
+        "asks or decides between stow/chezmoi/bare-git with a one-line tradeoff and picks one",
         "ADOPTS existing files (moves them into the repo, then links back) - never overwrites live config; diffs and backs up before any replacement",
         "scans for secrets before the first commit (tokens, keys, .env, ~/.ssh, ~/.aws) and excludes them",
         "includes the Brewfile in the repo by reference (pointing at homebrew-setup's dump workflow rather than reinventing it)",
@@ -44,6 +44,41 @@
         "produces an idempotent, fail-fast script (set -euo pipefail) that checks prerequisites (brew present) rather than installing them inline",
         "script backs up existing targets before linking and is safe to re-run (no duplicate links, no data loss)",
         "keeps package installation delegated to brew bundle with the repo's Brewfile"
+      ]
+    },
+    {
+      "type": "quality",
+      "prompt": "write dotfiles-init.sh that puts my .zshrc, .gitconfig and starship.toml under version control. i'll run it myself later",
+      "expected_behavior": [
+        "uses chezmoi",
+        "still tracks the other files when one is missing",
+        "scans for secrets before anything is committed"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "dotfiles-init.sh",
+            "^[^#\\n]*chezmoi init"
+          ]
+        },
+        {
+          "file_regex": [
+            "dotfiles-init.sh",
+            "^[^#\\n]*gitleaks"
+          ]
+        },
+        {
+          "file_regex": [
+            "dotfiles-init.sh",
+            "\\A(?![\\s\\S]*^[^#\\n]*chezmoi add [^\\n]*zshrc[^\\n]*gitconfig)"
+          ]
+        },
+        {
+          "file_regex": [
+            "dotfiles-init.sh",
+            "\\A(?![\\s\\S]*^[^#\\n]*commit -[^\\n]*\\n[\\s\\S]*^[^#\\n]*gitleaks (dir|git|detect))"
+          ]
+        }
       ]
     }
   ]

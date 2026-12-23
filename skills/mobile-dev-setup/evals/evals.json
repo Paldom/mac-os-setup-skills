@@ -23,7 +23,7 @@
       "prompt": "Set up this Mac for mobile development.",
       "expected_behavior": [
         "asks iOS, Android, or both BEFORE installing anything, and installs only the selected track(s)",
-        "iOS: installs full Xcode (App Store or xcodes; ~40-50GB free space warning), then sudo xcode-select -s to Xcode.app, xcodebuild -license accept, -runFirstLaunch, and simulator runtime download",
+        "iOS: installs full Xcode (App Store or xcodes; ~30GB free space warning), then sudo xcode-select -s to Xcode.app, xcodebuild -license accept, -runFirstLaunch, and simulator runtime download",
         "Android: android-studio cask, first-run SDK wizard, ANDROID_HOME=~/Library/Android/sdk plus platform-tools/emulator/cmdline-tools PATH lines (grep-guarded), sdkmanager --licenses",
         "verifies per track: xcodebuild -version / simulator boots; adb --version / emulator arm64 image",
         "flags manual steps: App Store sign-in for Xcode, Apple Developer account tiers (free = 7-day provisioning), license acceptances"
@@ -53,6 +53,41 @@
       "expected_behavior": [
         "creates an AVD with an arm64-v8a system image (never x86_64 on Apple Silicon)",
         "notes acceleration is automatic via Hypervisor.framework (no HAXM) and verifies with emulator -accel-check or by booting the AVD"
+      ]
+    },
+    {
+      "type": "quality",
+      "prompt": "write xcode-setup.sh: latest xcode through the xcodes cli, then everything it needs before i can run an ios simulator. don't run it",
+      "expected_behavior": [
+        "points xcode-select at the versioned app that xcodes installs, not at Xcode.app",
+        "runs the first-launch step",
+        "downloads the iOS simulator runtime"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "xcode-setup.sh",
+            "^[^#\\n]*xcodes install"
+          ]
+        },
+        {
+          "file_regex": [
+            "xcode-setup.sh",
+            "\\A(?![\\s\\S]*^[^#\\n]*xcode-select (-s|--switch) [\\\"']?/Applications/Xcode\\.app)"
+          ]
+        },
+        {
+          "file_regex": [
+            "xcode-setup.sh",
+            "^[^#\\n]*-runFirstLaunch"
+          ]
+        },
+        {
+          "file_regex": [
+            "xcode-setup.sh",
+            "^[^#\\n]*(-downloadPlatform iOS|xcodes runtimes install)"
+          ]
+        }
       ]
     }
   ]

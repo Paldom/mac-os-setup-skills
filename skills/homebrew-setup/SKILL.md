@@ -33,8 +33,8 @@ at the same time.
   lines on re-run).
 - `brew bundle dump` refuses an existing Brewfile; `--force` overwrites
   it and `brew bundle cleanup --force` **uninstalls** everything not
-  listed — update via temp-candidate + diff + user approval, never a
-  blind `--force`.
+  listed and drops every tap trust the file does not declare — update via
+  temp-candidate + diff + user approval, never a blind `--force`.
 - Analytics: surface `brew analytics off` as a choice; don't decide silently.
 
 ## Workflow
@@ -54,6 +54,12 @@ a Rosetta-era install — flag it instead of piling a second install on top.
 ```sh
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
+
+Say what this trusts: whatever the Homebrew project has on that branch right
+now, with nothing to check it against. It prints its plan and waits for Return
+before it changes anything. The alternative with a signature is `Homebrew.pkg`
+from https://github.com/Homebrew/brew/releases/latest (signed and notarized;
+Apple Silicon and macOS 15+ only): check it with `pkgutil --check-signature`.
 
 Then wire PATH for future **login shells** (macOS terminal tabs are login
 shells, so this covers normal use; non-login contexts inherit PATH from
@@ -90,9 +96,12 @@ of the `.zprofile` line). Optionally: `brew analytics off`.
 ```sh
 # Snapshot current machine -> Brewfile. Note: dump REFUSES an existing file
 # (it does not prompt). To update an existing Brewfile safely: dump to a
-# temp candidate, diff, then replace only after the user approves.
-brew bundle dump --describe --file=/tmp/Brewfile.candidate
-diff -u ~/Brewfile /tmp/Brewfile.candidate    # show the user; then move over ~/Brewfile
+# temp candidate, diff, then replace only after the user approves. A fresh
+# directory each time: a fixed /tmp name makes the second run fail.
+# Descriptions are on by default; Homebrew 7 rejects the old --describe flag.
+NEW=$(mktemp -d)/Brewfile
+brew bundle dump --file="$NEW"
+diff -u ~/Brewfile "$NEW"    # show the user; then move over ~/Brewfile
 # (First-ever snapshot with no existing file: dump straight to ~/Brewfile.)
 
 # Restore/converge a machine from the file (installs AND upgrades listed items)
@@ -106,7 +115,9 @@ brew bundle cleanup --file=~/Brewfile
 Default file resolution when `--file` is omitted: `./Brewfile`, or with
 `--global`: `~/.Brewfile` (and XDG variants). Brewfile entries cover `brew`
 (formulae), `cask`, `tap`, `mas "App", id: N` (needs `brew install mas` and
-an App Store sign-in), and `vscode "publisher.extension"`.
+an App Store sign-in), and `vscode "publisher.extension"`. An entry from a
+third-party tap needs `trusted: true` to restore without a separate
+`brew trust` (dump writes it for what this machine trusts).
 
 Recommend: keep the Brewfile in a dotfiles repo (see `dotfiles-setup`) and
 re-dump after intentional installs. This file is infrastructure — the
@@ -137,8 +148,12 @@ exactly once in `~/.zprofile`, and (if requested) a Brewfile exists and
 - Migrated-from-Intel Macs often carry a `/usr/local` brew alongside
   `/opt/homebrew`; `type -a brew` exposes it. One brew per architecture —
   don't maintain both.
-- Homebrew requires macOS Sonoma 14+ (current tiers) and drops Intel to
-  best-effort from late 2026 — on older/Intel machines expect missing
-  bottles and slow source builds.
+- Homebrew supports macOS Sequoia 15 and newer on Apple Silicon. Sonoma 14
+  and every Intel Mac are Tier 3 since September 2026: no new bottles, so
+  expect slow source builds or failures.
+- Third-party taps are code that runs as you. Since Homebrew 6 a tap must be
+  trusted before it loads: `brew install owner/tap/name` trusts that one
+  package; `brew trust owner/tap` trusts everything the tap will ever hold.
+  Prefer the first.
 - `brew bundle install` also **upgrades** listed packages by default; use
   `HOMEBREW_BUNDLE_NO_UPGRADE=1` when that's unwanted.

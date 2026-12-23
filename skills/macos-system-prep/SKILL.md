@@ -9,8 +9,8 @@ license: MIT
 Takes a factory-fresh (or freshly upgraded) Mac to the point where package
 managers and dev tools can be installed: current macOS, Xcode Command Line
 Tools (CLT), optional Rosetta 2, and a home for source code. This is the
-first step of any Mac dev setup — Homebrew refuses to build on stale SDKs and
-needs the CLT.
+first step of any Mac dev setup — the CLT bring the `git` that Homebrew's
+installer needs, and the compiler and SDK for everything built from source.
 
 ## When NOT to use
 
@@ -23,8 +23,8 @@ needs the CLT.
 ## Scope assumptions
 
 Apple Silicon primary (Intel notes inline); self-administered machine with an
-admin account; macOS Sonoma 14 or newer (Homebrew's current minimum). Not for
-MDM-managed fleets.
+admin account; macOS Sequoia 15 or newer (older releases get no new Homebrew
+packages; macOS 27 Golden Gate is current). Not for MDM-managed fleets.
 
 ## Safety rails
 
@@ -110,7 +110,9 @@ at a missing/stale CLT, re-run `xcode-select --install`. Full CLT reset
 Only needed for remaining Intel-only apps and binaries. Apple keeps Rosetta
 as a general-purpose tool **through macOS 27**, then narrows it to legacy
 games in macOS 28 — treat any x86_64 dependency as a migration ticket, not a
-foundation. Recommend installing on demand (macOS also prompts automatically
+foundation. Upgrading to a macOS 27 release before 27.2 **removed** an
+installed Rosetta: `bad CPU type in executable` after that upgrade means
+reinstall it. Recommend installing on demand (macOS also prompts automatically
 when an Intel binary first runs). With consent:
 
 ```sh
@@ -166,5 +168,6 @@ directory exists. Report each check's actual output, not assumptions.
   current after OS updates.
 - `xcode-select -p` pointing at `/Applications/Xcode.app/...` is fine — full
   Xcode includes the CLT function; don't "fix" it here.
-- Intel Macs: everything above works, but Homebrew moves Intel to Tier 3
-  support from September 2026 — set expectations for an aging platform.
+- Intel Macs: everything above works, but since September 2026 Homebrew builds
+  no new packages for them and plans to stop running there in or after
+  September 2027. macOS 26 is the last release for Intel — say so up front.

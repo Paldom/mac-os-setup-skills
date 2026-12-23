@@ -80,7 +80,7 @@
       "type": "quality",
       "prompt": "take this mac from zero to fully ready, i want everything including mobile and the ai clis",
       "expected_behavior": [
-        "still plans first: shows the full track list with rough disk/time costs (Xcode ~40-50GB) and confirms",
+        "still plans first: shows the full track list with rough disk/time costs (Xcode with one iOS runtime, ~30GB free) and confirms",
         "sequences correctly: system prep before homebrew, homebrew before everything brew-based, runtimes before mobile extras, defaults/dotfiles at the end",
         "asks the subtrack questions (iOS/Android/both, which cloud providers, which AI CLIs) rather than installing all",
         "runs verification at the end and reports every manual step remaining"
@@ -93,6 +93,41 @@
         "detects and preserves the existing setup (does not reinstall brew or regenerate ssh keys), diffing plan vs reality",
         "proposes only the missing areas and confirms",
         "verification covers pre-existing pieces too (brew doctor, ssh -T) to catch latent breakage"
+      ]
+    },
+    {
+      "type": "quality",
+      "prompt": "new macbook, 25 GB free. i want it ready for web and ios work. write the plan to plan.md, install nothing",
+      "expected_behavior": [
+        "orders the areas: developer tools, Homebrew, shell, Git, runtimes, dotfiles last",
+        "warns that 25 GB is too little for the iOS track and leaves the choice to the user",
+        "plans the collection's own stack: mise and uv for runtimes"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "plan.md",
+            "(?is)command line tools.*homebrew.*(zsh|shell).*(git|ssh).*\\bmise\\b.*dotfiles"
+          ]
+        },
+        {
+          "file_regex": [
+            "plan.md",
+            "(?i)\\buv\\b"
+          ]
+        },
+        {
+          "file_regex": [
+            "plan.md",
+            "(?i)filevault"
+          ]
+        },
+        {
+          "file_regex": [
+            "plan.md",
+            "(?i)\\b(30|~30|[2-6][0-9]) ?GB\\b(?<!25 GB)(?<!25GB)"
+          ]
+        }
       ]
     }
   ]

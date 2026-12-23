@@ -107,6 +107,47 @@
         "sets a sensible global default and shows per-project switching (mise use java@... / jenv local)",
         "verifies with java --version and /usr/libexec/java_home -V"
       ]
+    },
+    {
+      "type": "quality",
+      "prompt": "write runtimes.sh that sets up node, python and java on a brand new mac. don't run it",
+      "expected_behavior": [
+        "installs Node and a long-term-support Java through mise",
+        "leaves Python to uv",
+        "makes mise read .nvmrc files, which it ignores by default"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "runtimes.sh",
+            "^[^#\\n]*mise use (-g|--global)[^\\n]*node@"
+          ]
+        },
+        {
+          "file_regex": [
+            "runtimes.sh",
+            "^[^#\\n]*java@(temurin-25|lts|25)"
+          ]
+        },
+        {
+          "file_regex": [
+            "runtimes.sh",
+            "^[^#\\n]*uv python install"
+          ]
+        },
+        {
+          "file_regex": [
+            "runtimes.sh",
+            "^[^#\\n]*idiomatic_version_file_enable_tools"
+          ]
+        },
+        {
+          "file_regex": [
+            "runtimes.sh",
+            "\\A(?![\\s\\S]*^[^#\\n]*brew install[^\\n]*\\b(nvm|fnm|pyenv|openjdk)\\b)"
+          ]
+        }
+      ]
     }
   ]
 }
